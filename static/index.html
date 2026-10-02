@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PolicyLens</title>
+<meta name="description" content="Grounded question answering over policy documents: every answer cites and highlights the exact clause.">
+<meta name="theme-color" content="#07070c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%230891b2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='url(%23g)'/%3E%3Ccircle cx='18' cy='18' r='8.5' fill='none' stroke='white' stroke-width='2.8'/%3E%3Crect x='12' y='16.2' width='12' height='3.6' rx='1.8' fill='%23fbbf24'/%3E%3Cpath d='M24.5 24.5l6 6' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script>
+  try { const t = localStorage.getItem('pl-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div><div class="noise"></div></div>
+
+<div class="app">
+
+  <!-- ============ Library ============ -->
+  <aside class="sidebar glass" id="sidebar" aria-label="Library">
+    <div class="brand">
+      <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="2.8"/><rect x="12" y="16.2" width="12" height="3.6" rx="1.8" fill="#fbbf24"/><path d="M24.5 24.5l6 6" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+      <div>
+        <div class="brand-name">PolicyLens <span class="ver">v1.0</span></div>
+        <div class="brand-tag">Policy answers, with receipts</div>
+      </div>
+    </div>
+
+    <div class="side-actions">
+      <button class="btn" id="newChat" type="button"><svg class="icon"><use href="#i-plus"/></svg> New chat</button>
+      <button class="btn" id="openPalette" type="button" title="Command palette"><svg class="icon"><use href="#i-search"/></svg><kbd>Ctrl K</kbd></button>
+    </div>
+
+    <div class="section-label">
+      <span>Library <span id="docCount"></span></span>
+      <button type="button" id="scopeAll" hidden>Select all</button>
+    </div>
+
+    <label class="dropzone" id="dropzone">
+      <span class="dz-icon"><svg class="icon"><use href="#i-upload"/></svg></span>
+      <span><span class="dz-title">Add policy PDFs</span><br><span class="dz-sub">Drop anywhere or click to browse</span></span>
+      <input type="file" id="fileInput" accept=".pdf,application/pdf" multiple class="sr-only">
+    </label>
+
+    <div class="library" id="library">
+      <div id="uploads"></div>
+      <div id="docList"></div>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="model-card">
+        <span class="eq" id="modelEq"><i></i><i></i><i></i><i></i></span>
+        <div style="min-width:0">
+          <div class="model-name" id="modelName">Connecting…</div>
+          <div class="model-status" id="modelStatus">Local language model</div>
+        </div>
+      </div>
+      <div class="foot-row">
+        <button class="btn" id="openInsights" type="button"><svg class="icon"><use href="#i-chart"/></svg> Insights</button>
+        <button class="btn icon-only" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme"><svg class="icon"><use href="#i-sun"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ Conversation ============ -->
+  <main class="chat">
+    <header class="chat-head">
+      <button class="icon-btn only-mobile" id="menuBtn" type="button" aria-label="Open library"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <div class="chat-title" id="chatTitle">New conversation</div>
+      <span class="pill" id="statusPill"><span class="dot"></span><span>100% local · private</span></span>
+      <button class="icon-btn only-narrow" id="evidenceBtn" type="button" aria-label="Show evidence"><svg class="icon"><use href="#i-doc"/></svg></button>
+    </header>
+
+    <div class="thread" id="thread">
+      <div class="thread-inner" id="threadInner">
+        <section class="welcome" id="welcome">
+          <div class="hero-badge"><span class="spark">✦</span> Retrieval-augmented generation <span class="sep"></span> <b class="hero-model">local LLM</b></div>
+          <h1>Ask your policies.<br><span class="serif grad-text">Get receipts.</span></h1>
+          <p class="lede">PolicyLens reads your organisation's policy PDFs, finds the exact clause behind every answer, and highlights it on the original page. When something isn't covered, it says so.</p>
+
+          <div class="bento">
+            <div class="tile t-cite spot">
+              <div class="mock-page">
+                <i class="h"></i><i style="width:92%"></i><i style="width:78%"></i>
+                <i class="hl"><span></span></i>
+                <i style="width:88%"></i><i style="width:64%"></i><i style="width:82%"></i>
+                <span class="mock-cite">[1]</span>
+              </div>
+              <h3>Clause-level citations</h3>
+              <p>Every claim links to the exact passage, highlighted on the original PDF page.</p>
+            </div>
+            <div class="tile t-stats spot">
+              <div class="stats">
+                <div class="stat"><b data-count="docs">0</b><span>documents</span></div>
+                <div class="stat"><b data-count="sections">0</b><span>sections</span></div>
+                <div class="stat"><b data-count="chunks">0</b><span>clauses</span></div>
+              </div>
+              <h3>Your indexed library</h3>
+              <p>Split by headings, so clauses stay intact.</p>
+            </div>
+            <div class="tile t-honest spot">
+              <span class="refuse-chip"><svg class="icon"><use href="#i-ban"/></svg> Not covered</span>
+              <h3>Honest by design</h3>
+              <p>Refuses instead of guessing when the policy is silent.</p>
+            </div>
+            <div class="tile t-search spot">
+              <div class="flow">
+                <span class="node stack"><span>semantic</span><span>keyword</span></span>
+                <span class="wire"></span><span class="node">RRF</span>
+                <span class="wire"></span><span class="node">rerank</span>
+                <span class="wire"></span><span class="node hot">top 5</span>
+                <span class="wire"></span><span class="node">LLM</span>
+              </div>
+              <h3>Hybrid retrieval + reranking</h3>
+              <p>Meaning and exact terms like “G5” or “Section 4.2” are searched together, then re-scored for true relevance.</p>
+            </div>
+          </div>
+
+          <div id="starter"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="composer-inner">
+        <div id="offline"></div>
+        <div class="composer-glow" id="composerGlow">
+          <form class="composer" id="composer">
+            <label for="input" class="sr-only">Ask a question about your policies</label>
+            <textarea id="input" rows="1" placeholder="Ask anything about your policies…" autocomplete="off"></textarea>
+            <div class="composer-bar">
+              <span class="scope-chip" id="scopeChip"><svg class="icon"><use href="#i-books"/></svg><span></span></span>
+              <span class="hint"><kbd>/</kbd> focus <kbd>Ctrl K</kbd> commands</span>
+              <button class="send" id="send" type="submit" disabled aria-label="Ask"><svg class="icon"><use href="#i-arrow-up"/></svg></button>
+            </div>
+          </form>
+        </div>
+        <div class="disclaimer">Answers come only from your documents. Check the highlighted clause before acting on decisions that matter.</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ Evidence ============ -->
+  <aside class="evidence glass" id="evidence" aria-label="Evidence">
+    <div class="ev-head">
+      <div class="ev-top">
+        <div class="ev-title"><svg class="icon"><use href="#i-hl"/></svg> Evidence</div>
+        <button class="icon-btn only-narrow" id="evidenceClose" type="button" aria-label="Close evidence"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="seg-tabs" id="segTabs" data-active="sources" role="tablist">
+        <span class="thumb"></span>
+        <button class="tab active" data-tab="sources" role="tab" type="button">Sources <span class="count" id="srcCount">0</span></button>
+        <button class="tab" data-tab="page" role="tab" type="button">Page view</button>
+      </div>
+    </div>
+    <div class="ev-body" id="evBody">
+      <div class="pane" id="paneSources"></div>
+      <div class="pane" id="panePage" hidden></div>
+    </div>
+  </aside>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true">
+    <button class="icon-btn modal-close" id="modalClose" type="button" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="palette" id="palette" hidden>
+  <div class="pal-card" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="pal-input"><svg class="icon"><use href="#i-search"/></svg><input id="palInput" placeholder="Ask a question, jump to a section, or run a command…" autocomplete="off"><kbd>Esc</kbd></div>
+    <div class="pal-list" id="palList" role="listbox"></div>
+    <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> select</span><span><kbd>Esc</kbd> close</span></div>
+  </div>
+</div>
+<div class="tooltip" id="tooltip" hidden></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div class="drop-overlay" id="dropOverlay"><div><svg class="icon"><use href="#i-upload"/></svg><b>Drop to add to your library</b><span class="dz-sub">PDF files only</span></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-books" viewBox="0 0 24 24"><path d="M4 19V5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM9 7h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9M14.5 8.5l3-1a1 1 0 0 1 1.2.7l3 10.6a1 1 0 0 1-.7 1.2l-3 .8"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h4M17 4v16M14 17l3 3 3-3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4M12 17.5v.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.5 20H7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M7 13V4H4v9zM7 13l4 8a2.5 2.5 0 0 0 2.5-2.5V15h5.2a2 2 0 0 0 2-2.3l-1.2-7A2 2 0 0 0 17.5 4H7"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></symbol>
+  <symbol id="i-rewrite" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M4 4h6v4H4zM14 10h6v4h-6zM14 18h6v4h-6zM7 8v12h7M7 12h7"/></symbol>
+  <symbol id="i-hl" viewBox="0 0 24 24"><path d="M9 11l-6 6v3h9l3-3M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/></symbol>
+</svg>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

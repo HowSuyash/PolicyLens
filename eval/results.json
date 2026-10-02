@@ -1,0 +1,196 @@
+{
+  "retrieval": [
+    {
+      "mode": "vector",
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "MRR": 1.0,
+      "ms/query": 1158.662474999801
+    },
+    {
+      "mode": "bm25",
+      "hit@1": 0.875,
+      "hit@5": 0.9375,
+      "MRR": 0.90625,
+      "ms/query": 0.09767499977897387
+    },
+    {
+      "mode": "hybrid",
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "MRR": 1.0,
+      "ms/query": 25.90213124949514
+    },
+    {
+      "mode": "hybrid+rerank",
+      "hit@1": 1.0,
+      "hit@5": 1.0,
+      "MRR": 1.0,
+      "ms/query": 2806.012743750216,
+      "unanswerable flagged": 1.0,
+      "answerable wrongly flagged": 0.3125
+    }
+  ],
+  "questions": 20,
+  "unanswerable": 4,
+  "end_to_end": {
+    "answer acc.": 1.0,
+    "citation rate": 1.0,
+    "refusal acc.": 1.0
+  },
+  "model": "llama3.2:3b",
+  "details": [
+    {
+      "question": "How many days of annual leave do employees get?",
+      "answer": "Employees are entitled to 18 days of paid annual leave per calendar year, accrued at 1.5 days per completed month of service. [1]\n\nConditions:\n\u2022 Must have completed their probation period of 3 months.\n\u2022 Maximum of 10 unused days may be carried forward to the next calendar year.",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "Can a new joiner take annual leave in their first month?",
+      "answer": "According to SOURCE [1], new joiners may avail annual leave only after completing their probation period of 3 months.",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "How much unused leave can I carry forward?",
+      "answer": "You are entitled to carry forward a maximum of 10 unused days of annual leave to the next calendar year [1].",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "When do I need a medical certificate for sick leave?",
+      "answer": "A medical certificate is required for sick leave exceeding 2 consecutive days [1].",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "What is the maternity leave entitlement?",
+      "answer": "Female employees who have worked for at least 80 days in the 12 months preceding the expected date of delivery are entitled to 26 weeks of paid maternity leave, of which up to 8 weeks may be taken before delivery. For a third child onwards, the entitlement is 12 weeks. [1]",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "Are contract staff eligible for paternity leave?",
+      "answer": "Contract staff are eligible for paternity leave, as stated in SOURCE [1]: \"Male employees are entitled to 5 working days of paid paternity leave, to be availed within 3 months of the birth or adoption of a child. Contract staff are also eligible for paternity leave.\" [1]\n\nConditions: No specific conditions or exceptions are mentioned in SOURCE [1] regarding contract staff's eligibility for paternity leave.",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "How early must I request approval for international travel?",
+      "answer": "Requests for international travel must be raised at least 21 days before departure. [2]",
+      "ok": true,
+      "cited": [
+        2
+      ]
+    },
+    {
+      "question": "What is the hotel limit per night for a G5 employee?",
+      "answer": "According to SOURCE [1], the hotel per night limit for a G5 employee is Rs 6,500.",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "Which grades can fly business class?",
+      "answer": "According to SOURCE [1], the grades that can fly business class are G6 and above [1].",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "What happens if I submit an expense claim after 2 months?",
+      "answer": "According to SOURCE [1], claims submitted after 60 days will not be reimbursed.",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "How many days a week can I work from home?",
+      "answer": "Employees may work from home for up to 2 days per week with the approval of their reporting manager. [1]",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "Can I work remotely from Dubai for a month?",
+      "answer": "According to SOURCE [1], working remotely from outside India is not permitted, except with prior written approval from both HR and Legal. [1]\n\nThe maximum approved remote work from abroad is limited to a maximum of 30 days per calendar year. [1]\n\nTherefore, working remotely from Dubai for a month (30 days) would be permitted, but only if you obtain prior written approval from both HR and Legal.",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "What is the minimum password length?",
+      "answer": "Passwords must be at least 12 characters long [1].",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "I clicked a phishing link. Who do I tell and by when?",
+      "answer": "According to SOURCE [1], any suspected security incident, including phishing emails, must be reported to security@acme.example within 24 hours of discovery.",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "Can I store company files on my pen drive?",
+      "answer": "No, company data must never be stored on personal USB drives [1].",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "A vendor gave me a watch worth Rs 8,000. What should I do?",
+      "answer": "According to SOURCE [1], you must declare any gift or hospitality valued above Rs 5,000 to the Compliance team within 7 days of receipt. Since the watch is valued above Rs 5,000, you must declare it to the Compliance team.\n\nAdditionally, according to SOURCE [1], cash gifts of any amount must be declined. Since the watch is a cash gift, you must decline it.",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "What is the dental insurance coverage for employees?",
+      "answer": "This isn't covered in the available policy documents.",
+      "ok": true,
+      "cited": []
+    },
+    {
+      "question": "What is the vesting schedule for employee stock options?",
+      "answer": "This isn't covered in the available policy documents.",
+      "ok": true,
+      "cited": []
+    },
+    {
+      "question": "How much is the relocation bonus for new hires?",
+      "answer": "This isn't covered in the available policy documents.",
+      "ok": true,
+      "cited": []
+    },
+    {
+      "question": "What is the notice period for resignation?",
+      "answer": "This isn't covered in the available policy documents.",
+      "ok": true,
+      "cited": []
+    }
+  ]
+}

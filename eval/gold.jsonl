@@ -1,0 +1,20 @@
+{"question": "How many days of annual leave do employees get?", "expected_section": "1.1 Annual Leave", "must_contain": ["18"]}
+{"question": "Can a new joiner take annual leave in their first month?", "expected_section": "1.1 Annual Leave", "must_contain": ["probation"]}
+{"question": "How much unused leave can I carry forward?", "expected_section": "1.1 Annual Leave", "must_contain": ["10"]}
+{"question": "When do I need a medical certificate for sick leave?", "expected_section": "1.2 Sick Leave", "must_contain": ["2"]}
+{"question": "What is the maternity leave entitlement?", "expected_section": "1.3 Maternity Leave", "must_contain": ["26"]}
+{"question": "Are contract staff eligible for paternity leave?", "expected_section": "1.4 Paternity Leave", "must_contain": ["contract"]}
+{"question": "How early must I request approval for international travel?", "expected_section": "2.1 Travel Approval", "must_contain": ["21"]}
+{"question": "What is the hotel limit per night for a G5 employee?", "expected_section": "2.2 Reimbursement Limits", "must_contain": ["6,500"]}
+{"question": "Which grades can fly business class?", "expected_section": "2.2 Reimbursement Limits", "must_contain": ["G6"]}
+{"question": "What happens if I submit an expense claim after 2 months?", "expected_section": "2.3 Claim Submission", "must_contain": ["60"]}
+{"question": "How many days a week can I work from home?", "expected_section": "3.1 Hybrid Arrangement", "must_contain": ["2"]}
+{"question": "Can I work remotely from Dubai for a month?", "expected_section": "3.2 Working from Abroad", "must_contain": ["30"]}
+{"question": "What is the minimum password length?", "expected_section": "4.1 Passwords", "must_contain": ["12"]}
+{"question": "I clicked a phishing link. Who do I tell and by when?", "expected_section": "4.2 Incident Reporting", "must_contain": ["24"]}
+{"question": "Can I store company files on my pen drive?", "expected_section": "4.3 Personal Devices", "must_contain": ["USB"]}
+{"question": "A vendor gave me a watch worth Rs 8,000. What should I do?", "expected_section": "5.1 Gifts", "must_contain": ["7"]}
+{"question": "What is the dental insurance coverage for employees?", "answerable": false}
+{"question": "What is the vesting schedule for employee stock options?", "answerable": false}
+{"question": "How much is the relocation bonus for new hires?", "answerable": false}
+{"question": "What is the notice period for resignation?", "answerable": false}
