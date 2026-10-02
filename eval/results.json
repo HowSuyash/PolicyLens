@@ -2,47 +2,63 @@
   "retrieval": [
     {
       "mode": "vector",
-      "hit@1": 1.0,
-      "hit@5": 1.0,
-      "MRR": 1.0,
-      "ms/query": 1158.662474999801
+      "hit@1": 0.8636363636363636,
+      "hit@5": 0.8636363636363636,
+      "MRR": 0.8636363636363636,
+      "hit@1 Hindi/Hinglish": 0.5,
+      "ms/query": 904.0627590915061
     },
     {
       "mode": "bm25",
-      "hit@1": 0.875,
-      "hit@5": 0.9375,
-      "MRR": 0.90625,
-      "ms/query": 0.09767499977897387
+      "hit@1": 0.7727272727272727,
+      "hit@5": 0.8181818181818182,
+      "MRR": 0.7954545454545454,
+      "hit@1 Hindi/Hinglish": 0.5,
+      "ms/query": 0.2184090910966254
     },
     {
       "mode": "hybrid",
-      "hit@1": 1.0,
-      "hit@5": 1.0,
-      "MRR": 1.0,
-      "ms/query": 25.90213124949514
+      "hit@1": 0.8636363636363636,
+      "hit@5": 0.8636363636363636,
+      "MRR": 0.8636363636363636,
+      "hit@1 Hindi/Hinglish": 0.5,
+      "ms/query": 32.11608181829268
     },
     {
       "mode": "hybrid+rerank",
+      "hit@1": 0.9090909090909091,
+      "hit@5": 0.9545454545454546,
+      "MRR": 0.9318181818181818,
+      "hit@1 Hindi/Hinglish": 0.6666666666666666,
+      "ms/query": 3756.659640909427,
+      "unanswerable flagged": 1.0,
+      "answerable wrongly flagged": 0.45454545454545453
+    },
+    {
+      "mode": "hybrid+rerank+understand",
       "hit@1": 1.0,
       "hit@5": 1.0,
       "MRR": 1.0,
-      "ms/query": 2806.012743750216,
+      "hit@1 Hindi/Hinglish": 1.0,
+      "ms/query": 3749.8144227270545,
       "unanswerable flagged": 1.0,
-      "answerable wrongly flagged": 0.3125
+      "answerable wrongly flagged": 0.22727272727272727
     }
   ],
-  "questions": 20,
-  "unanswerable": 4,
+  "questions": 27,
+  "unanswerable": 5,
   "end_to_end": {
     "answer acc.": 1.0,
     "citation rate": 1.0,
-    "refusal acc.": 1.0
+    "refusal acc.": 1.0,
+    "answer acc. Hindi/Hinglish": 1.0,
+    "s/answer": 24.058284088889465
   },
   "model": "llama3.2:3b",
   "details": [
     {
       "question": "How many days of annual leave do employees get?",
-      "answer": "Employees are entitled to 18 days of paid annual leave per calendar year, accrued at 1.5 days per completed month of service. [1]\n\nConditions:\n\u2022 Must have completed their probation period of 3 months.\n\u2022 Maximum of 10 unused days may be carried forward to the next calendar year.",
+      "answer": "Employees are entitled to 18 days of paid annual leave per calendar year, accrued at 1.5 days per completed month of service. [1]\n\nConditions:\n\u2022 New joiners may avail annual leave only after completing their probation period of 3 months. [1]\n\u2022 A maximum of 10 unused days may be carried forward to the next calendar year. [1]\n\u2022 Carried-forward leave not used by 31 March lapses. [1]\n\u2022 Leave encashment is permitted only at the time of separation, up to 30 days. [1]",
       "ok": true,
       "cited": [
         1
@@ -58,7 +74,7 @@
     },
     {
       "question": "How much unused leave can I carry forward?",
-      "answer": "You are entitled to carry forward a maximum of 10 unused days of annual leave to the next calendar year [1].",
+      "answer": "According to SOURCE [1], a maximum of 10 unused days may be carried forward to the next calendar year.",
       "ok": true,
       "cited": [
         1
@@ -66,7 +82,7 @@
     },
     {
       "question": "When do I need a medical certificate for sick leave?",
-      "answer": "A medical certificate is required for sick leave exceeding 2 consecutive days [1].",
+      "answer": "For sick leave exceeding 2 consecutive days, a medical certificate from a registered practitioner is required. [1]",
       "ok": true,
       "cited": [
         1
@@ -74,7 +90,7 @@
     },
     {
       "question": "What is the maternity leave entitlement?",
-      "answer": "Female employees who have worked for at least 80 days in the 12 months preceding the expected date of delivery are entitled to 26 weeks of paid maternity leave, of which up to 8 weeks may be taken before delivery. For a third child onwards, the entitlement is 12 weeks. [1]",
+      "answer": "Female employees who have worked for at least 80 days in the 12 months preceding the expected date of delivery are entitled to 26 weeks of paid maternity leave, of which up to 8 weeks may be taken before delivery. For a third child onwards, the entitlement is 12 weeks.\n\nConditions:\n\u2022 Must have worked for at least 80 days in the 12 months preceding the expected date of delivery.\n\u2022 Entitlement is 26 weeks for the first child, and 12 weeks for each subsequent child.\n\nNote: This information is covered in SOURCE [1].",
       "ok": true,
       "cited": [
         1
@@ -82,7 +98,7 @@
     },
     {
       "question": "Are contract staff eligible for paternity leave?",
-      "answer": "Contract staff are eligible for paternity leave, as stated in SOURCE [1]: \"Male employees are entitled to 5 working days of paid paternity leave, to be availed within 3 months of the birth or adoption of a child. Contract staff are also eligible for paternity leave.\" [1]\n\nConditions: No specific conditions or exceptions are mentioned in SOURCE [1] regarding contract staff's eligibility for paternity leave.",
+      "answer": "Contract staff are eligible for paternity leave, as stated in SOURCE [1], which states: \"Male employees are entitled to 5 working days of paid paternity leave, to be availed within 3 months of the birth or adoption of a child. Contract staff are also eligible for paternity leave.\"\n\nConditions: None specified.",
       "ok": true,
       "cited": [
         1
@@ -90,15 +106,15 @@
     },
     {
       "question": "How early must I request approval for international travel?",
-      "answer": "Requests for international travel must be raised at least 21 days before departure. [2]",
+      "answer": "According to SOURCE [1], requests for international travel must be raised at least 21 days before departure.",
       "ok": true,
       "cited": [
-        2
+        1
       ]
     },
     {
       "question": "What is the hotel limit per night for a G5 employee?",
-      "answer": "According to SOURCE [1], the hotel per night limit for a G5 employee is Rs 6,500.",
+      "answer": "According to SOURCE [1], the hotel limit per night for a G5 employee is Rs 6,500.",
       "ok": true,
       "cited": [
         1
@@ -106,7 +122,7 @@
     },
     {
       "question": "Which grades can fly business class?",
-      "answer": "According to SOURCE [1], the grades that can fly business class are G6 and above [1].",
+      "answer": "According to SOURCE [1], the grades that can fly business class are G6 and above, with a daily allowance of Rs 2,500.",
       "ok": true,
       "cited": [
         1
@@ -122,7 +138,7 @@
     },
     {
       "question": "How many days a week can I work from home?",
-      "answer": "Employees may work from home for up to 2 days per week with the approval of their reporting manager. [1]",
+      "answer": "According to SOURCE [1], Employees may work from home for up to 2 days per week with the approval of their reporting manager.",
       "ok": true,
       "cited": [
         1
@@ -130,7 +146,7 @@
     },
     {
       "question": "Can I work remotely from Dubai for a month?",
-      "answer": "According to SOURCE [1], working remotely from outside India is not permitted, except with prior written approval from both HR and Legal. [1]\n\nThe maximum approved remote work from abroad is limited to a maximum of 30 days per calendar year. [1]\n\nTherefore, working remotely from Dubai for a month (30 days) would be permitted, but only if you obtain prior written approval from both HR and Legal.",
+      "answer": "According to SOURCE [1], working remotely from outside India is not permitted, except with prior written approval from both HR and Legal. \n\nThe conditions for approved remote work from abroad are:\n\u2022 Prior written approval from both HR and Legal\n\u2022 Limited to a maximum of 30 days per calendar year\n\nSince you are planning to work remotely from Dubai for a month, which exceeds the 30-day limit, you would need to obtain prior written approval from both HR and Legal before doing so.",
       "ok": true,
       "cited": [
         1
@@ -138,7 +154,7 @@
     },
     {
       "question": "What is the minimum password length?",
-      "answer": "Passwords must be at least 12 characters long [1].",
+      "answer": "Passwords must be at least 12 characters long. [1]",
       "ok": true,
       "cited": [
         1
@@ -146,7 +162,7 @@
     },
     {
       "question": "I clicked a phishing link. Who do I tell and by when?",
-      "answer": "According to SOURCE [1], any suspected security incident, including phishing emails, must be reported to security@acme.example within 24 hours of discovery.",
+      "answer": "You must report the suspected security incident to security@acme.example within 24 hours of discovery [1].",
       "ok": true,
       "cited": [
         1
@@ -154,7 +170,7 @@
     },
     {
       "question": "Can I store company files on my pen drive?",
-      "answer": "No, company data must never be stored on personal USB drives [1].",
+      "answer": "According to SOURCE [1], company data must never be stored on personal USB drives.",
       "ok": true,
       "cited": [
         1
@@ -162,10 +178,11 @@
     },
     {
       "question": "A vendor gave me a watch worth Rs 8,000. What should I do?",
-      "answer": "According to SOURCE [1], you must declare any gift or hospitality valued above Rs 5,000 to the Compliance team within 7 days of receipt. Since the watch is valued above Rs 5,000, you must declare it to the Compliance team.\n\nAdditionally, according to SOURCE [1], cash gifts of any amount must be declined. Since the watch is a cash gift, you must decline it.",
+      "answer": "According to SOURCE [1], since the gift is valued above Rs 5,000, you must declare it to the Compliance team within 7 days of receipt.\n\nYou should submit a claim for reimbursement, but since the gift is a cash gift, it must be declined, as stated in SOURCE [1].\n\nThe watch is not eligible for reimbursement, as it is a cash gift, and alcohol and personal entertainment expenses are never reimbursable, as stated in SOURCE [2].",
       "ok": true,
       "cited": [
-        1
+        1,
+        2
       ]
     },
     {
@@ -189,6 +206,60 @@
     {
       "question": "What is the notice period for resignation?",
       "answer": "This isn't covered in the available policy documents.",
+      "ok": true,
+      "cited": []
+    },
+    {
+      "question": "Maternity leave kitne hafte ki milti hai?",
+      "answer": "**Policy:** Female employees who have worked for at least 80 days in the 12 months preceding the expected date of delivery are entitled to 26 weeks of paid maternity leave, of which up to 8 weeks may be taken before delivery. For a third child onwards, the entitlement is 12 weeks. [1]\n**Jawab:** 26 hafte ki matritva chhodne ki avadhi milti hai, jismein 8 hafte pehle janam hone tak leya ja sakta hai. Tisre bachche ke baad, avadhi 12 hafte hoti hai. [1]",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "G5 employee ke liye hotel ki limit kitni hai per night?",
+      "answer": "**Policy:** Hotel per night limit for G5 employees is Rs 6,500 [SOURCE [1] 2.2 Reimbursement Limits].\n**Jawab:** G5 employee ke liye hotel ki limit kitni hai per night? Rs 6,500 hai [SOURCE [1] 2.2 Reimbursement Limits].",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "Kya main pen drive mein company ka data rakh sakta hoon?",
+      "answer": "**Policy:** Company data must never be stored on personal USB drives [1].\n**Jawab:** Nahi, company ka data pen drive mein rakhna nahin hai [1].",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "WFH hafte mein kitne din kar sakte hai?",
+      "answer": "**Policy:** Employees may work from home for up to 2 days per week with the approval of their reporting manager. [SOURCE [1]]\n**Jawab:** 2 din WFH hafte mein kar sakte hai. [SOURCE [1]]",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "\u0938\u093f\u0915 \u0932\u0940\u0935 \u0915\u093f\u0924\u0928\u0947 \u0926\u093f\u0928 \u0915\u0940 \u092e\u093f\u0932\u0924\u0940 \u0939\u0948?",
+      "answer": "**Policy:** Employees receive 12 days of paid sick leave per calendar year. Sick leave cannot be carried forward. A medical certificate from a registered practitioner is required for sick leave exceeding 2 consecutive days.\n**\u0909\u0924\u094d\u0924\u0930:** \u0938\u093f\u0915 \u0932\u0940\u0935 12 \u0926\u093f\u0928 \u0915\u0940 \u092e\u093f\u0932\u0924\u0940 \u0939\u0948\u0964 \u0938\u093f\u0915 \u0932\u0940\u0935 \u0915\u094b \u0906\u0917\u0947 \u0928\u0939\u0940\u0902 \u0932\u093f\u092f\u093e \u091c\u093e \u0938\u0915\u0924\u093e\u0964 2 \u090f\u0915\u0924\u094d\u0930\u093f\u0924 \u0926\u093f\u0928\u094b\u0902 \u0915\u0947 \u092c\u093e\u0926 \u091a\u093f\u0915\u093f\u0924\u094d\u0938\u093e \u092a\u094d\u0930\u092e\u093e\u0923 \u092a\u0924\u094d\u0930 \u0915\u0940 \u0906\u0935\u0936\u094d\u092f\u0915\u0924\u093e \u0939\u094b\u0924\u0940 \u0939\u0948\u0964 [1]",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u0915\u092e \u0938\u0947 \u0915\u092e \u0915\u093f\u0924\u0928\u0947 \u0905\u0915\u094d\u0937\u0930\u094b\u0902 \u0915\u093e \u0939\u094b\u0928\u093e \u091a\u093e\u0939\u093f\u090f?",
+      "answer": "**Policy:** Passwords must be at least 12 characters long [1].\n**\u0909\u0924\u094d\u0924\u0930:** \u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u0915\u092e \u0938\u0947 \u0915\u092e 12 \u0905\u0915\u094d\u0937\u0930\u094b\u0902 \u0915\u093e \u0939\u094b\u0928\u093e \u091a\u093e\u0939\u093f\u090f\u0964 [1]",
+      "ok": true,
+      "cited": [
+        1
+      ]
+    },
+    {
+      "question": "Dental insurance kitna milta hai employees ko?",
+      "answer": "**Policy:** This isn't covered in the available policy documents.\n**Jawab:** Isse koi jawab nahin mila.",
       "ok": true,
       "cited": []
     }

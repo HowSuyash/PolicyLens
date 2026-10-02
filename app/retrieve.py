@@ -33,26 +33,38 @@ def rrf(rankings: list[list[str]], k: int = config.RRF_K) -> list[tuple[str, flo
 
 
 def retrieve(query: str, top_n: int = config.TOP_N, mode: str = "hybrid+rerank",
-             doc_ids: list[str] | None = None, trace: dict | None = None) -> list[dict]:
+             doc_ids: list[str] | None = None, trace: dict | None = None,
+             expansions: list[str] | None = None) -> list[dict]:
     """Return top chunks as dicts with `score` (0-1 relevance when reranked).
 
+    `expansions` are extra search phrases (policy vocabulary from query understanding).
     If `trace` is given, it is filled with per-stage counts and timings (shown in the UI).
     """
     trace = trace if trace is not None else {}
-    candidates = search_candidates(query, mode, doc_ids, trace)
+    candidates = search_candidates(query, mode, doc_ids, trace, expansions)
     if mode == "hybrid+rerank":
-        candidates = rerank(query, candidates, trace)
+        candidates = rerank(rerank_query(query, expansions), candidates, trace)
     trace["kept"] = min(top_n, len(candidates))
     return candidates[:top_n]
 
 
+def rerank_query(query: str, expansions: list[str] | None) -> str:
+    """The reranker sees the policy vocabulary too, so paraphrases ("pen drive") score like the policy's terms."""
+    return f"{query} ({'; '.join(expansions)})" if expansions else query
+
+
 def search_candidates(query: str, mode: str = "hybrid+rerank", doc_ids: list[str] | None = None,
-                      trace: dict | None = None) -> list[dict]:
-    """Stage 1: cheap recall. Vector and/or BM25, fused with RRF."""
+                      trace: dict | None = None, expansions: list[str] | None = None) -> list[dict]:
+    """Stage 1: cheap recall. Vector and/or BM25, fused with RRF.
+
+    With `expansions`, an extra vector search runs on the expanded query and BM25
+    searches the policy vocabulary as well; all rankings are fused together.
+    """
     store = get_store()
     k = config.CANDIDATES_K
     trace = trace if trace is not None else {}
     t0 = time.perf_counter()
+    expanded = f"{query} {' '.join(expansions)}" if expansions else None
 
     if mode == "vector":
         ranked = [(c, None) for c in store.vector_search(query, k, doc_ids)]
@@ -60,8 +72,11 @@ def search_candidates(query: str, mode: str = "hybrid+rerank", doc_ids: list[str
         ranked = [(c, None) for c in store.bm25_search(query, k, doc_ids)]
     else:
         vec = store.vector_search(query, k, doc_ids)
-        kw = store.bm25_search(query, k, doc_ids)
-        ranked = rrf([vec, kw])
+        kw = store.bm25_search(expanded or query, k, doc_ids)
+        rankings = [vec, kw]
+        if expanded:
+            rankings.append(store.vector_search(expanded, k, doc_ids))
+        ranked = rrf(rankings)
         trace.update(vector_hits=len(vec), keyword_hits=len(kw), overlap=len(set(vec) & set(kw)))
 
     candidates = []

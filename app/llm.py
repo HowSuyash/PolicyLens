@@ -9,14 +9,21 @@ import httpx
 from . import config
 
 
-def chat_stream(messages: list[dict], temperature: float = config.LLM_TEMPERATURE) -> Iterator[str]:
+def chat_stream(messages: list[dict], temperature: float = config.LLM_TEMPERATURE,
+                fmt: str | None = None, max_tokens: int | None = None) -> Iterator[str]:
+    """Stream a chat completion. `fmt="json"` constrains output to valid JSON."""
+    options = {"temperature": temperature, "num_ctx": config.LLM_NUM_CTX}
+    if max_tokens:
+        options["num_predict"] = max_tokens
     payload = {
         "model": config.LLM_MODEL,
         "messages": messages,
         "stream": True,
         "keep_alive": config.LLM_KEEP_ALIVE,
-        "options": {"temperature": temperature, "num_ctx": config.LLM_NUM_CTX},
+        "options": options,
     }
+    if fmt:
+        payload["format"] = fmt
     with httpx.stream("POST", f"{config.OLLAMA_URL}/api/chat", json=payload, timeout=300) as r:
         if r.status_code != 200:
             r.read()
@@ -31,8 +38,9 @@ def chat_stream(messages: list[dict], temperature: float = config.LLM_TEMPERATUR
                 break
 
 
-def chat(messages: list[dict], temperature: float = config.LLM_TEMPERATURE) -> str:
-    return "".join(chat_stream(messages, temperature))
+def chat(messages: list[dict], temperature: float = config.LLM_TEMPERATURE,
+         fmt: str | None = None, max_tokens: int | None = None) -> str:
+    return "".join(chat_stream(messages, temperature, fmt, max_tokens))
 
 
 def health() -> dict:

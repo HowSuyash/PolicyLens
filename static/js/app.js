@@ -147,6 +147,9 @@ function md(text, turn) {
     if (line.trim()) html += `<p>${inline(line)}</p>`;
   }
   close();
+  // Bilingual answers: "**Policy:** <English rule>" then "**Jawab:** / **उत्तर:** <answer>".
+  html = html.replace(/<p><strong>Policy:<\/strong>/g, '<p class="bi bi-en"><strong>Policy</strong>')
+    .replace(/<p><strong>(Jawab|उत्तर):<\/strong>/g, '<p class="bi bi-local"><strong>$1</strong>');
   const n = turn?.meta?.sources?.length || 0;
   return html.replace(/\[(\d+)\]/g, (_, d) => {
     const ok = +d >= 1 && +d <= n;
@@ -343,7 +346,7 @@ const TEMPLATES = [
   (t) => `What does the policy say about ${t}?`,
   (t) => `What are the rules on ${t}?`,
   (t) => `Summarise the ${t} section for me.`,
-  (t) => `What conditions apply to ${t}?`,
+  (t) => `${t} ke baare mein policy kya kehti hai?`,
 ];
 
 function sectionPool(scopedOnly = true) {
@@ -539,15 +542,21 @@ function finishTurn(turn, el) {
   answerEl.innerHTML = md(turn.answer, turn);
   answerEl.classList.toggle('refused', done.refused);
 
-  if (turn.i > 0 && meta.standalone_question && meta.standalone_question.trim() !== turn.question.trim()) {
-    $('.rewrite-slot', el).innerHTML = `<div class="rewrite">${icon('rewrite')} Understood as “${esc(meta.standalone_question)}”</div>`;
+  const tr = meta.trace || {};
+  const chips = [];
+  if (tr.language && tr.language !== 'english') chips.push(`<span class="rewrite lang">${tr.language === 'hindi' ? 'हिंदी' : 'Hinglish'}</span>`);
+  if (meta.standalone_question && meta.standalone_question.trim().toLowerCase() !== turn.question.trim().toLowerCase()) {
+    chips.push(`<span class="rewrite">${icon('rewrite')} Understood as “${esc(meta.standalone_question)}”</span>`);
   }
+  if (tr.keywords?.length) chips.push(`<span class="rewrite kw">${icon('search')} ${tr.keywords.map(esc).join(' · ')}</span>`);
+  $('.rewrite-slot', el).innerHTML = chips.join('');
 
   const n = meta.sources.length;
   const badges = [];
   if (done.refused) badges.push(`<span class="badge warn">${icon('ban')} Not covered by these policies</span>`);
   else if (done.grounded) badges.push(`<span class="badge ok">${icon('shield')} Grounded in ${done.cited.length} clause${done.cited.length === 1 ? '' : 's'}</span>`);
   else badges.push(`<span class="badge warn">${icon('alert')} No citations · verify manually</span>`);
+  if (done.auto_cited) badges.push(`<span class="badge neutral" title="The model forgot to cite; the answer's wording matched this source, so the verifier added the citation.">${icon('check')} Citation added by verifier</span>`);
   if (!done.refused && !meta.confident) badges.push(`<span class="badge neutral" title="The best-matching clause scored low. The answer may rely on a paraphrase; check the highlighted source.">${icon('info')} Low retrieval confidence</span>`);
   const top = meta.top_score ?? 0;
   const gauge = n ? `<span class="gauge" title="Relevance of the best-matching clause (cross-encoder score)">${gaugeSvg(top)}Best match <b>${pct(top)}%</b></span>` : '';
@@ -556,7 +565,12 @@ function finishTurn(turn, el) {
   const total = (t.rewrite_ms || 0) + (t.search_ms || 0) + (t.rerank_ms || 0) + (done.generate_ms || 0);
   const steps = [
     ['rewrite', 'Understood the question',
-      t.rewritten ? `Resolved the follow-up into a standalone question: <b>“${esc(meta.standalone_question)}”</b>` : 'First question in the conversation, used as asked',
+      [
+        t.language && t.language !== 'english' ? `Detected <b>${t.language === 'hindi' ? 'Hindi' : 'Hinglish'}</b> and translated it for the English policies.` : '',
+        t.rewritten ? 'Resolved the follow-up using the conversation.' : '',
+        `Searched as <b>“${esc(meta.standalone_question)}”</b>`,
+        t.keywords?.length ? `plus policy vocabulary: <b>${t.keywords.map(esc).join(', ')}</b>` : '',
+      ].filter(Boolean).join(' '),
       t.rewrite_ms],
     ['search', 'Searched the library',
       `<b>${t.vector_hits ?? 0}</b> semantic + <b>${t.keyword_hits ?? 0}</b> keyword matches (${t.overlap ?? 0} found by both), fused into <b>${t.candidates ?? 0}</b> candidates`,
@@ -699,11 +713,18 @@ async function showPage(turn, n, page = null, { reveal = true } = {}) {
   if (!s) return;
   state.activeSource = n;
   $$('.src-card').forEach((c) => c.classList.toggle('active', +c.dataset.n === n));
+  const cited = turn.done?.cited?.includes(n);
+  const caption = `Highlighted: the exact passage retrieved as source <b>[${n}]</b>${cited ? ' and cited in the answer' : ''}.`;
+  return renderPage(s, page, caption, { reveal, again: (p) => showPage(turn, n, p, { reveal }) });
+}
+
+/** Render a chunk's page in the Evidence panel with the chunk highlighted. `s` needs doc/chunk/page fields. */
+async function renderPage(s, page, caption, { reveal = true, again = null } = {}) {
   const p = page ?? s.page_start;
   const pages = [];
   for (let i = s.page_start; i <= s.page_end; i++) pages.push(i);
   const leaf = s.section.split(' > ').at(-1);
-  const cited = turn.done?.cited?.includes(n);
+  again = again || ((x) => renderPage(s, x, caption, { reveal }));
 
   $('#panePage').innerHTML = `
     <div class="page-toolbar">
@@ -716,8 +737,8 @@ async function showPage(turn, n, page = null, { reveal = true } = {}) {
       <div class="page-loader"><div class="shimmer" style="width:60%;height:14px"></div><div class="shimmer" style="width:90%"></div><div class="shimmer" style="width:84%"></div><div class="shimmer" style="width:70%"></div></div>
       <img class="page-img loading" alt="Page ${p} of ${esc(prettyName(s.doc_name))} with the source clause highlighted">
     </div>
-    <div class="page-caption"><span class="swatch"></span><span>Highlighted: the exact passage retrieved as source <b>[${n}]</b>${cited ? ' and cited in the answer' : ''}.</span></div>`;
-  $$('#panePage .mini-seg button').forEach((b) => { b.onclick = () => showPage(turn, n, +b.dataset.p, { reveal }); });
+    <div class="page-caption"><span class="swatch"></span><span>${caption}</span></div>`;
+  $$('#panePage .mini-seg button').forEach((b) => { b.onclick = () => again(+b.dataset.p); });
   switchTab('page');
   if (reveal && matchMedia('(max-width: 1100px)').matches) openDrawer('evidence');
 
@@ -891,6 +912,133 @@ async function openInsights() {
 }
 $('#openInsights').addEventListener('click', openInsights);
 
+/* ------------------------------------------------------------- conflicts */
+
+let cfResults = [];
+let cfScanning = false;
+
+function conflictCard(r, idx) {
+  const side = (s, says, key) => `
+    <div class="cf-side">
+      <div class="cf-doc">${esc(prettyName(s.doc_name))} · p.${s.page_start}</div>
+      <div class="cf-sec">${esc(s.section.split(' > ').at(-1))}</div>
+      ${says ? `<div class="cf-says">${esc(says)}</div>` : ''}
+      <p class="cf-quote">${esc(snippetText(s.text))}</p>
+      <button class="tool" type="button" data-view="${idx}:${key}">${icon('hl')} View on page</button>
+    </div>`;
+  const review = r.severity === 'review';
+  const SRC = { table: 'table cell', rule: 'approver rule', model: 'extracted' };
+  const rows = (r.comparisons || []).map((c) => `<tr class="${c.differ ? 'diff' : ''}">
+      <td>${esc(c.aspect)}</td><td>${esc(c.a)}</td><td>${esc(c.b)}</td>
+      <td class="cf-src">${c.differ ? icon('alert') : icon('check')} ${SRC[c.source] || ''}</td></tr>`).join('');
+  return `<article class="cf-card ${review ? 'review' : ''}" style="animation-delay:${Math.min(idx, 6) * 60}ms">
+    <div class="cf-top"><span class="cf-badge">${icon('alert')} ${review ? 'Needs review' : 'Conflict'}</span><h4>${esc(r.topic || 'Contradicting rules')}</h4><span class="cf-sim" title="Embedding similarity of the two clauses">${pct(r.similarity)}% same topic</span></div>
+    <div class="cf-sides">${side(r.a, r.a_says, 'a')}<div class="cf-vs">vs</div>${side(r.b, r.b_says, 'b')}</div>
+    ${rows ? `<div class="cf-table"><table><thead><tr><th>Rule</th><th>${esc(prettyName(r.a.doc_name))}</th><th>${esc(prettyName(r.b.doc_name))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : ''}
+    ${review ? `<p class="cf-expl">${icon('info')}<span>Only the wording differs, which may just be a difference in scope. A person should confirm whether this is a real contradiction.</span></p>` : ''}
+  </article>`;
+}
+
+function renderConflictList(results, summary) {
+  cfResults = results;
+  const found = results.filter((r) => r.conflict || r.severity === 'review')
+    .sort((x, y) => (x.severity === 'review') - (y.severity === 'review'));
+  const ok = results.filter((r) => !r.conflict && r.severity !== 'review');
+  const hard = results.filter((r) => r.conflict).length;
+  $('#cfMeta').innerHTML = summary
+    ? `Last scan ${ago(summary.scanned_at)} · ${summary.checked} same-topic pairs · ${Math.round(summary.seconds)} s on ${esc(summary.model)}`
+    : '';
+  $('#cfList').innerHTML = !summary ? '' : `
+    <div class="cf-summary">
+      <div class="cf-stat ${hard ? 'bad' : 'good'}"><b>${hard}</b>conflict${hard === 1 ? '' : 's'}</div>
+      <div class="cf-stat ${found.length - hard ? 'warn' : ''}"><b>${found.length - hard}</b>need review</div>
+      <div class="cf-stat good"><b>${ok.length}</b>consistent</div>
+      <div class="cf-stat"><b>${summary.checked}</b>pairs checked</div>
+    </div>
+    ${found.length ? found.map((r) => conflictCard(r, results.indexOf(r))).join('') : `<div class="ev-empty"><b>No contradictions found</b>Same-topic clauses across your documents agree with each other.</div>`}
+    ${ok.length ? `<details class="trace cf-ok"><summary>${icon('check')} Consistent pairs <span class="total">${ok.length}</span>${icon('chev', 'icon chev')}</summary>
+      <ul class="cf-ok-list">${ok.map((r) => `<li><b>${esc(r.topic || r.a.section.split(' > ').at(-1))}</b><span>${esc(r.a.section.split(' > ').at(-1))} ↔ ${esc(r.b.section.split(' > ').at(-1))}</span><em>${esc(r.explanation)}</em></li>`).join('')}</ul></details>` : ''}`;
+}
+
+async function openConflicts() {
+  openModal(`
+    <div class="m-head">
+      <div class="eyebrow">Consistency check</div>
+      <h2>Policy <span class="serif grad-text">conflicts</span></h2>
+      <p>Finds clauses in different documents that give contradictory rules for the same situation: different limits, deadlines, approvers or permissions. Same-topic clauses are paired by meaning; the local model extracts what each one says, and the values are compared rule by rule (tables cell by cell).</p>
+      <div class="cf-actions"><button class="btn-grad" type="button" id="cfScan">${icon('search')} Run scan</button><span class="cf-meta" id="cfMeta"></span></div>
+    </div>
+    <div class="m-body"><div id="cfProgress"></div><div id="cfList"></div></div>`);
+  $('#cfScan').onclick = runConflictScan;
+  if (cfScanning) { $('#cfScan').disabled = true; $('#cfProgress').innerHTML = '<div class="cf-progress"><div class="live-detail">A scan is already running…</div></div>'; return; }
+  if (state.docs.length < 2) $('#cfMeta').textContent = 'Tip: add a second policy document. With one document, its sections are compared with each other.';
+  try {
+    const d = await (await api('/api/conflicts')).json();
+    if (d.available) renderConflictList(d.results, d);
+    else $('#cfList').innerHTML = `<div class="ev-empty">${EMPTY_ART}<b>No scan yet</b>Run a scan to check your ${state.docs.length} document${state.docs.length === 1 ? '' : 's'} for contradicting rules.</div>`;
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function runConflictScan() {
+  if (cfScanning) return;
+  cfScanning = true;
+  $('#cfScan').disabled = true;
+  const results = [];
+  let total = 0;
+  const prog = (i, label) => {
+    const box = $('#cfProgress');
+    if (!box) return;
+    box.innerHTML = `<div class="cf-progress"><div class="cf-bar"><i style="width:${total ? (i / total) * 100 : 4}%"></i></div>
+      <div class="live-detail">${label}</div></div>`;
+  };
+  prog(0, 'Pairing same-topic clauses across documents…');
+  $('#cfList').innerHTML = '';
+  try {
+    const res = await api('/api/conflicts/scan', { method: 'POST' });
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let nl;
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const ev = JSON.parse(buf.slice(0, nl));
+        buf = buf.slice(nl + 1);
+        if (ev.type === 'start') { total = ev.pairs; prog(0, total ? `Found ${total} same-topic pairs. Checking each with the model…` : 'No same-topic clauses found across documents.'); }
+        else if (ev.type === 'checking') prog(ev.i - 1, `Comparing ${ev.i} of ${total}: <b>${esc(ev.a)}</b> ↔ <b>${esc(ev.b)}</b>`);
+        else if (ev.type === 'checked') {
+          results.push(ev);
+          if ((ev.conflict || ev.severity === 'review') && $('#cfList')) { $('#cfList').insertAdjacentHTML('beforeend', conflictCard(ev, results.length - 1)); cfResults = results; }
+        } else if (ev.type === 'done') {
+          $('#cfProgress') && ($('#cfProgress').innerHTML = '');
+          if ($('#cfList')) renderConflictList(results, ev);
+          toast(ev.conflicts ? `${ev.conflicts} policy conflict${ev.conflicts === 1 ? '' : 's'} found` : 'No conflicts found', ev.conflicts ? 'err' : 'ok');
+        } else if (ev.type === 'error') throw new Error(ev.message);
+      }
+    }
+  } catch (e) {
+    toast(`Scan failed: ${e.message}`, 'err');
+    $('#cfProgress') && ($('#cfProgress').innerHTML = '');
+  } finally {
+    cfScanning = false;
+    if ($('#cfScan')) { $('#cfScan').disabled = false; $('#cfScan').innerHTML = `${icon('search')} Re-scan`; }
+  }
+}
+
+$('#modalBody').addEventListener('click', (e) => {
+  const v = e.target.closest('[data-view]');
+  if (!v) return;
+  const [idx, key] = v.dataset.view.split(':');
+  const r = cfResults[+idx];
+  if (!r) return;
+  const s = r[key];
+  closeModal();
+  renderPage(s, null, `Highlighted: the clause from <b>${esc(prettyName(s.doc_name))}</b> involved in the “${esc(r.topic)}” conflict.`);
+});
+$('#openConflicts').addEventListener('click', openConflicts);
+
 /* ------------------------------------------------------- command palette */
 
 let palItems = [];
@@ -905,6 +1053,7 @@ function paletteEntries(q) {
     { icon: 'plus', label: 'New conversation', sub: 'Alt N', run: () => { closePalette(); newConversation(); } },
     { icon: 'upload', label: 'Upload policy PDF', run: () => { closePalette(); $('#fileInput').click(); } },
     { icon: 'chart', label: 'Open evaluation insights', run: openInsights },
+    { icon: 'alert', label: 'Scan policies for conflicts', run: openConflicts },
     { icon: currentTheme() === 'dark' ? 'sun' : 'moon', label: `Switch to ${currentTheme() === 'dark' ? 'light' : 'dark'} mode`, run: () => { toggleTheme(); closePalette(); } },
   ].filter((a) => match(a.label));
   if (actions.length) groups.push(['Actions', actions]);

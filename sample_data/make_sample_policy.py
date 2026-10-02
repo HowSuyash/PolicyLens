@@ -70,7 +70,41 @@ def wrap(text, font, size, width):
     return lines + ([cur] if cur else [])
 
 
+# A second, newer document that deliberately disagrees with the handbook in a few places
+# (WFH days, G4-G5 hotel limit, claim deadline, who approves working abroad) and agrees in others.
+# Used to demo and test the policy conflict detector.
+OUT_2 = Path(__file__).with_name("acme_travel_and_remote_work_guidelines_2026.pdf")
+CONTENT_2 = [
+    ("title", "Acme Travel and Remote Work Guidelines 2026"),
+    ("p", "Issued by the Operations team on 15 June 2026. These guidelines describe day-to-day practice for travel bookings and remote working arrangements across Acme Corp India."),
+    ("h1", "1 Remote Working"),
+    ("h2", "1.1 Work From Home Days"),
+    ("p", "Employees may work from home for up to 3 days per week. Approval from the reporting manager is not required for up to 3 days, but the team calendar must be updated in advance."),
+    ("h2", "1.2 Remote Work Outside India"),
+    ("p", "Employees may work remotely from outside India for up to 30 days per calendar year with prior approval from HR. Approval requests must be raised at least 14 days before travel."),
+    ("h1", "2 Business Travel"),
+    ("h2", "2.1 Booking and Approval"),
+    ("p", "International travel must be approved by the reporting manager at least 21 days before departure. Domestic travel requires approval at least 7 days before departure. All bookings are made through the Travel Portal."),
+    ("h2", "2.2 Hotel Entitlements"),
+    ("p", "Hotel stays are reimbursed per night as per the employee's grade, inclusive of taxes."),
+    ("table", [["Grade", "Hotel per night", "Daily allowance"],
+               ["G1 - G3", "Rs 4,000", "Rs 1,200"],
+               ["G4 - G5", "Rs 5,500", "Rs 1,800"],
+               ["G6 and above", "Rs 10,000", "Rs 2,500"]]),
+    ("h2", "2.3 Expense Claims"),
+    ("p", "Travel expense claims must be submitted within 45 days of return, along with scanned copies of receipts. Claims submitted after 45 days require approval from the Finance Controller."),
+    ("h1", "3 Security While Travelling"),
+    ("h2", "3.1 Device Security"),
+    ("p", "Multi-factor authentication (MFA) is mandatory for email and VPN access while travelling. Lost or stolen devices must be reported to security@acme.example within 24 hours."),
+]
+
+
 def main():
+    build(CONTENT, OUT)
+    build(CONTENT_2, OUT_2)
+
+
+def build(content, out):
     doc = fitz.open()
     page = doc.new_page(width=W, height=H)
     y = M
@@ -81,7 +115,7 @@ def main():
             page = doc.new_page(width=W, height=H)
             y = M
 
-    for kind, val in CONTENT:
+    for kind, val in content:
         if kind == "pagebreak":
             page = doc.new_page(width=W, height=H)
             y = M
@@ -109,8 +143,8 @@ def main():
             y += size * 1.4
         y += gap if kind in ("p", "title") else 2
 
-    doc.save(OUT)
-    print(f"Wrote {OUT} ({doc.page_count} pages)")
+    doc.save(out)
+    print(f"Wrote {out} ({doc.page_count} pages)")
 
 
 if __name__ == "__main__":

@@ -61,6 +61,7 @@
       </div>
       <div class="foot-row">
         <button class="btn" id="openInsights" type="button"><svg class="icon"><use href="#i-chart"/></svg> Insights</button>
+        <button class="btn" id="openConflicts" type="button"><svg class="icon"><use href="#i-alert"/></svg> Conflicts</button>
         <button class="btn icon-only" id="themeToggle" type="button" aria-label="Toggle theme" title="Toggle theme"><svg class="icon"><use href="#i-sun"/></svg></button>
       </div>
     </div>
@@ -80,7 +81,7 @@
         <section class="welcome" id="welcome">
           <div class="hero-badge"><span class="spark">✦</span> Retrieval-augmented generation <span class="sep"></span> <b class="hero-model">local LLM</b></div>
           <h1>Ask your policies.<br><span class="serif grad-text">Get receipts.</span></h1>
-          <p class="lede">PolicyLens reads your organisation's policy PDFs, finds the exact clause behind every answer, and highlights it on the original page. When something isn't covered, it says so.</p>
+          <p class="lede">PolicyLens reads your organisation's policy PDFs, finds the exact clause behind every answer, and highlights it on the original page. When something isn't covered, it says so. Ask in English, हिंदी or Hinglish.</p>
 
           <div class="bento">
             <div class="tile t-cite spot">
@@ -131,7 +132,7 @@
         <div class="composer-glow" id="composerGlow">
           <form class="composer" id="composer">
             <label for="input" class="sr-only">Ask a question about your policies</label>
-            <textarea id="input" rows="1" placeholder="Ask anything about your policies…" autocomplete="off"></textarea>
+            <textarea id="input" rows="1" placeholder="Ask in English, Hindi or Hinglish…" autocomplete="off"></textarea>
             <div class="composer-bar">
               <span class="scope-chip" id="scopeChip"><svg class="icon"><use href="#i-books"/></svg><span></span></span>
               <span class="hint"><kbd>/</kbd> focus <kbd>Ctrl K</kbd> commands</span>

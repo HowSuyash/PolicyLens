@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import config, llm
+from . import config, conflicts, llm
 from .ingest import ingest_pdf
 from .rag import answer_stream
 from .store import get_store
@@ -75,12 +75,14 @@ async def upload(file: UploadFile):
         raise HTTPException(422, f"Could not parse PDF: {e}")
     if not chunks:
         raise HTTPException(422, "No text found. Scanned PDFs need OCR (see README: next steps).")
+    conflicts.RESULTS_PATH.unlink(missing_ok=True)  # library changed: old scan is stale
     return get_store().add_document(doc_id, file.filename, pages, chunks)
 
 
 @app.delete("/api/documents/{doc_id}")
 def delete(doc_id: str):
     get_store().delete_document(doc_id)
+    conflicts.RESULTS_PATH.unlink(missing_ok=True)
     _pdf_path(doc_id).unlink(missing_ok=True)
     return {"deleted": doc_id}
 
@@ -139,6 +141,23 @@ def chat(req: ChatRequest):
         for event in answer_stream(req.question, req.history, req.doc_ids or None):
             yield json.dumps(event) + "\n"
     return StreamingResponse(gen(), media_type="application/x-ndjson")
+
+
+@app.post("/api/conflicts/scan")
+def conflicts_scan():
+    """Streams NDJSON progress while checking clause pairs across documents for contradictions."""
+    def gen():
+        try:
+            for event in conflicts.scan():
+                yield json.dumps(event) + "\n"
+        except Exception as e:
+            yield json.dumps({"type": "error", "message": str(e)}) + "\n"
+    return StreamingResponse(gen(), media_type="application/x-ndjson")
+
+
+@app.get("/api/conflicts")
+def conflicts_results():
+    return conflicts.last_results()
 
 
 class Feedback(BaseModel):

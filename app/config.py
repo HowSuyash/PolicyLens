@@ -28,6 +28,10 @@ CHUNK_OVERLAP_UNITS = 1  # paragraphs carried over between consecutive chunks of
 CANDIDATES_K = int(os.getenv("CANDIDATES_K", "20"))  # per retriever, before fusion
 TOP_N = int(os.getenv("TOP_N", "3"))  # chunks sent to the LLM (3 beat 5 and 1 on accuracy + speed, see README)
 RRF_K = 60
+# Query understanding (one small LLM call): translate Hindi/Hinglish, resolve follow-ups and add policy
+# vocabulary ("pen drive" -> "USB drive"). Hindi/Hinglish and follow-ups always use it; this flag controls
+# whether plain English first questions do too.
+QUERY_UNDERSTANDING = os.getenv("QUERY_UNDERSTANDING", "1") == "1"
 # Only send the LLM chunks scoring at least this fraction of the best chunk's score.
 # Irrelevant context slows CPU inference (prompt reading dominates) and invites wrong citations.
 CONTEXT_REL_CUTOFF = float(os.getenv("CONTEXT_REL_CUTOFF", "0"))  # 0 = off; 0.1 cut answers short (eval: 94%)

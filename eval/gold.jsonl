@@ -18,3 +18,10 @@
 {"question": "What is the vesting schedule for employee stock options?", "answerable": false}
 {"question": "How much is the relocation bonus for new hires?", "answerable": false}
 {"question": "What is the notice period for resignation?", "answerable": false}
+{"question": "Maternity leave kitne hafte ki milti hai?", "expected_section": "1.3 Maternity Leave", "must_contain": ["26"]}
+{"question": "G5 employee ke liye hotel ki limit kitni hai per night?", "expected_section": "2.2 Reimbursement Limits", "must_contain": ["6,500"]}
+{"question": "Kya main pen drive mein company ka data rakh sakta hoon?", "expected_section": "4.3 Personal Devices", "must_contain": ["USB"]}
+{"question": "WFH hafte mein kitne din kar sakte hai?", "expected_section": "3.1 Hybrid Arrangement", "must_contain": ["2"]}
+{"question": "सिक लीव कितने दिन की मिलती है?", "expected_section": "1.2 Sick Leave", "must_contain": ["12"]}
+{"question": "पासवर्ड कम से कम कितने अक्षरों का होना चाहिए?", "expected_section": "4.1 Passwords", "must_contain": ["12"]}
+{"question": "Dental insurance kitna milta hai employees ko?", "answerable": false}
