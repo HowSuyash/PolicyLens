@@ -1,4 +1,11 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="static/img/logo-dark.svg">
+  <img alt="PolicyLens" src="static/img/logo-light.svg" width="300">
+</picture>
+
 # PolicyLens: AI-Based QA for Policy Documents (RAG)
+
+![PolicyLens answering a Hinglish question with the cited clause highlighted on the PDF page](docs/screenshots/answer-with-highlight.png)
 
 HCL training project **P_121**. Ask questions about policy PDFs, in **English, Hindi or Hinglish**, and get answers that:
 
@@ -10,7 +17,7 @@ HCL training project **P_121**. Ask questions about policy PDFs, in **English, H
 
 ## Results
 
-On the sample handbook (27 gold questions: 21 answerable, of which 6 are Hindi/Hinglish, plus 6 deliberately unanswerable), with `llama3.2:3b` on a CPU-only laptop:
+On the sample handbook (27 gold questions: 22 answerable, of which 6 are Hindi/Hinglish, plus 5 deliberately unanswerable), with `llama3.2:3b` on a CPU-only laptop:
 
 | Answer accuracy | Hindi/Hinglish accuracy | Refusal accuracy | Citation rate |
 |---|---|---|---|
@@ -38,6 +45,14 @@ The sample set is small and clean. Re-run on real policies with a larger gold se
 - **Conflicts:** scan the library for contradicting rules; each conflict shows both clauses side by side with a value-by-value table and "View on page".
 - **Insights:** the evaluation results inside the app.
 - **Command palette** (`Ctrl+K`), dark/light theme, keyboard shortcuts (`/` focus, `Alt+N` new chat, `Esc`), responsive mobile layout.
+
+The design is deliberately quiet: neutral greys with white as the only accent, flat surfaces separated by 1px borders, and system fonts, so nothing is fetched from the internet. The one extra colour is the highlighter yellow, used only for evidence (it matches the highlight drawn on the PDF page). Green, amber and red are reserved for status.
+
+| Home | Conflict scan |
+|---|---|
+| ![Home screen](docs/screenshots/home.png) | ![Conflict scan](docs/screenshots/conflicts.png) |
+| **Evaluation inside the app** | **Light theme, with the "How I found this" trace** |
+| ![Insights](docs/screenshots/insights.png) | ![Light theme](docs/screenshots/light-theme-trace.png) |
 
 Front-end is plain HTML/CSS/JS in [static/](static/), no build step.
 
@@ -146,9 +161,10 @@ app/
   llm.py        Ollama client
   main.py       FastAPI endpoints
   cli.py        bulk indexing from the command line
-static/         single-page UI (HTML, CSS, JS)
+static/         single-page UI (HTML, CSS, JS); img/ holds the logo and favicon
 eval/           gold Q&A set, evaluation script, latest results
 sample_data/    sample policy PDF generator
+docs/           project synopsis and screenshots
 ```
 
 ## Known limitations

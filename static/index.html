@@ -5,28 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PolicyLens</title>
 <meta name="description" content="Grounded question answering over policy documents: every answer cites and highlights the exact clause.">
-<meta name="theme-color" content="#07070c">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c3aed'/%3E%3Cstop offset='1' stop-color='%230891b2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='url(%23g)'/%3E%3Ccircle cx='18' cy='18' r='8.5' fill='none' stroke='white' stroke-width='2.8'/%3E%3Crect x='12' y='16.2' width='12' height='3.6' rx='1.8' fill='%23fbbf24'/%3E%3Cpath d='M24.5 24.5l6 6' stroke='white' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<meta name="theme-color" content="#18181b">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="stylesheet" href="css/app.css">
 <script>
   try { const t = localStorage.getItem('pl-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
 </script>
 </head>
 <body>
-<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="grid"></div><div class="noise"></div></div>
-
 <div class="app">
 
   <!-- ============ Library ============ -->
   <aside class="sidebar glass" id="sidebar" aria-label="Library">
     <div class="brand">
-      <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="18" r="8.5" fill="none" stroke="#fff" stroke-width="2.8"/><rect x="12" y="16.2" width="12" height="3.6" rx="1.8" fill="#fbbf24"/><path d="M24.5 24.5l6 6" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></div>
+      <div class="logo"><svg aria-hidden="true"><use href="#logo-mark"/></svg></div>
       <div>
-        <div class="brand-name">PolicyLens <span class="ver">v1.0</span></div>
-        <div class="brand-tag">Policy answers, with receipts</div>
+        <div class="brand-name">PolicyLens <span class="ver">v1.1</span></div>
+        <div class="brand-tag">Policy answers, cited to the clause</div>
       </div>
     </div>
 
@@ -79,47 +74,22 @@
     <div class="thread" id="thread">
       <div class="thread-inner" id="threadInner">
         <section class="welcome" id="welcome">
-          <div class="hero-badge"><span class="spark">✦</span> Retrieval-augmented generation <span class="sep"></span> <b class="hero-model">local LLM</b></div>
-          <h1>Ask your policies.<br><span class="serif grad-text">Get receipts.</span></h1>
-          <p class="lede">PolicyLens reads your organisation's policy PDFs, finds the exact clause behind every answer, and highlights it on the original page. When something isn't covered, it says so. Ask in English, हिंदी or Hinglish.</p>
+          <div class="welcome-mark"><svg aria-hidden="true"><use href="#logo-mark"/></svg></div>
+          <h1>Ask a question about your policies</h1>
+          <p class="lede">Answers come only from the documents in your library. Each one cites the clause it is based on, and opens the original page with that clause highlighted. Ask in English, Hindi or Hinglish.</p>
 
-          <div class="bento">
-            <div class="tile t-cite spot">
-              <div class="mock-page">
-                <i class="h"></i><i style="width:92%"></i><i style="width:78%"></i>
-                <i class="hl"><span></span></i>
-                <i style="width:88%"></i><i style="width:64%"></i><i style="width:82%"></i>
-                <span class="mock-cite">[1]</span>
-              </div>
-              <h3>Clause-level citations</h3>
-              <p>Every claim links to the exact passage, highlighted on the original PDF page.</p>
-            </div>
-            <div class="tile t-stats spot">
-              <div class="stats">
-                <div class="stat"><b data-count="docs">0</b><span>documents</span></div>
-                <div class="stat"><b data-count="sections">0</b><span>sections</span></div>
-                <div class="stat"><b data-count="chunks">0</b><span>clauses</span></div>
-              </div>
-              <h3>Your indexed library</h3>
-              <p>Split by headings, so clauses stay intact.</p>
-            </div>
-            <div class="tile t-honest spot">
-              <span class="refuse-chip"><svg class="icon"><use href="#i-ban"/></svg> Not covered</span>
-              <h3>Honest by design</h3>
-              <p>Refuses instead of guessing when the policy is silent.</p>
-            </div>
-            <div class="tile t-search spot">
-              <div class="flow">
-                <span class="node stack"><span>semantic</span><span>keyword</span></span>
-                <span class="wire"></span><span class="node">RRF</span>
-                <span class="wire"></span><span class="node">rerank</span>
-                <span class="wire"></span><span class="node hot">top 5</span>
-                <span class="wire"></span><span class="node">LLM</span>
-              </div>
-              <h3>Hybrid retrieval + reranking</h3>
-              <p>Meaning and exact terms like “G5” or “Section 4.2” are searched together, then re-scored for true relevance.</p>
-            </div>
-          </div>
+          <dl class="facts">
+            <div><dt>Documents</dt><dd data-count="docs">0</dd></div>
+            <div><dt>Sections</dt><dd data-count="sections">0</dd></div>
+            <div><dt>Indexed clauses</dt><dd data-count="chunks">0</dd></div>
+            <div><dt>Language model</dt><dd class="hero-model">local</dd></div>
+          </dl>
+
+          <ul class="principles">
+            <li><svg class="icon"><use href="#i-hl"/></svg><div><b>Cited to the clause</b><span>Every statement links to the passage it came from.</span></div></li>
+            <li><svg class="icon"><use href="#i-ban"/></svg><div><b>Refuses when unsure</b><span>Says so when the policies don't cover a question.</span></div></li>
+            <li><svg class="icon"><use href="#i-shield"/></svg><div><b>Runs on this machine</b><span>Documents and questions never leave it.</span></div></li>
+          </ul>
 
           <div id="starter"></div>
         </section>
@@ -184,6 +154,15 @@
 <div class="drop-overlay" id="dropOverlay"><div><svg class="icon"><use href="#i-upload"/></svg><b>Drop to add to your library</b><span class="dz-sub">PDF files only</span></div></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo-mark" viewBox="0 0 32 32">
+    <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 27.5H8.5a2 2 0 0 1-2-2v-19a2 2 0 0 1 2-2h9.5l6 6v3"/>
+      <path d="M10.5 10h5M10.5 14.5h8"/>
+      <circle cx="20.5" cy="21" r="5.5"/>
+      <path d="M24.6 25.1l3.4 3.4"/>
+    </g>
+    <rect x="9.5" y="19.5" width="11" height="3" rx="1.5" fill="currentColor"/>
+  </symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
   <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>

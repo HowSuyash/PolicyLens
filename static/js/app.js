@@ -12,7 +12,7 @@ const storage = {
 };
 
 const STOP = new Set('the and for are was what does how can with that this from about which when who whom where why will would should could into have has had any all our your their there them they you not but its per may must also than then over under onto more most some such only same each other been being were is am an of to in on by or as at it be do if so no my me we i a'.split(' '));
-const MODE_LABEL = { vector: 'Vector only', bm25: 'Keyword (BM25)', hybrid: 'Hybrid (RRF)', 'hybrid+rerank': 'Hybrid + rerank' };
+const MODE_LABEL = { vector: 'Vector only', bm25: 'Keyword (BM25)', hybrid: 'Hybrid (RRF)', 'hybrid+rerank': 'Hybrid + rerank', 'hybrid+rerank+understand': '+ Query understanding' };
 const STAGES = [['understand', 'Understanding'], ['search', 'Searching'], ['rerank', 'Reranking'], ['write', 'Writing']];
 
 const state = {
@@ -60,18 +60,17 @@ function ago(iso) {
   return d === 1 ? 'yesterday' : `${d}d ago`;
 }
 
-function hue(id) {
-  let h = 0;
-  for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  return [262, 220, 190, 330, 160, 28][h % 6];
-}
-
 function splitSection(name) {
   const m = name.match(/^(?:section\s+)?(\d+(?:\.\d+)*)[.)]?\s+(.*)$/i);
   return m ? { num: m[1], title: m[2] } : { num: '', title: name };
 }
 
-const topicCase = (t) => (/^[A-Z]{2,}/.test(t) ? t : t.toLowerCase());
+// Heading words read mid-sentence: "Remote Work Outside India" -> "remote work outside India".
+// Acronyms (HR, MFA) and place names keep their capitals.
+const PROPER = new Set(['India', 'Indian', 'Acme']);
+const topicCase = (t) => t.split(' ').map((w) => (/[A-Z].*[A-Z]/.test(w) || PROPER.has(w) ? w : w.toLowerCase())).join(' ');
+const sentence = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function queryTerms(q) {
   return [...new Set((q.toLowerCase().match(/[a-z0-9][a-z0-9,.]*[a-z0-9]|[a-z0-9]/g) || [])
@@ -162,7 +161,7 @@ function md(text, turn) {
 const currentTheme = () => document.documentElement.dataset.theme || 'dark';
 function syncThemeIcon() {
   $('#themeToggle use').setAttribute('href', currentTheme() === 'dark' ? '#i-sun' : '#i-moon');
-  $('meta[name="theme-color"]').setAttribute('content', currentTheme() === 'dark' ? '#07070c' : '#f6f6fa');
+  $('meta[name="theme-color"]').setAttribute('content', currentTheme() === 'dark' ? '#18181b' : '#ffffff');
 }
 function toggleTheme() {
   const next = currentTheme() === 'dark' ? 'light' : 'dark';
@@ -198,7 +197,7 @@ function renderHealth() {
     ? '<b>Can’t reach the PolicyLens server.</b> Start it with <code>uvicorn app.main:app</code>.'
     : h.ollama
       ? `<b>${esc(h.model)} isn’t downloaded yet.</b> Run <code>ollama pull ${esc(h.model)}</code>.`
-      : '<b>The local model is offline.</b> Start Docker Desktop, then run <code>docker start quenaire-ollama</code>. Search still works without it.';
+      : '<b>The local model is offline.</b> Open the Ollama app or run <code>ollama serve</code>. Search still works without it.';
   box.innerHTML = `<div class="offline">${icon('cpu')}<div>${body}</div><button type="button" class="btn" id="retryHealth">Retry</button></div>`;
   $('#retryHealth').onclick = () => { $('#retryHealth').textContent = 'Checking…'; checkHealth(); };
 }
@@ -231,11 +230,11 @@ function renderDocs() {
   $('#docList').innerHTML = state.docs.map((d) => {
     const on = state.scope.has(d.doc_id);
     const sections = (state.outlines[d.doc_id] || []).length;
-    return `<div class="doc-card spot ${on ? 'in-scope' : ''}" data-id="${d.doc_id}">
-      <div class="doc-tile" style="--h:${hue(d.doc_id)}"></div>
+    return `<div class="doc-card ${on ? 'in-scope' : ''}" data-id="${d.doc_id}">
+      <div class="doc-tile"></div>
       <div class="doc-main" data-act="outline" role="button" tabindex="0" title="View structure">
         <div class="doc-name">${esc(prettyName(d.name))}</div>
-        <div class="doc-meta">${d.pages} pages · ${sections} sections · ${ago(d.uploaded_at)}</div>
+        <div class="doc-meta">${plural(d.pages, 'page')} · ${plural(sections, 'section')} · ${ago(d.uploaded_at)}</div>
       </div>
       <div class="doc-actions">
         <button class="icon-btn" data-act="outline" type="button" title="Document structure">${icon('tree')}</button>
@@ -314,7 +313,7 @@ async function uploadOne(file) {
     const d = await (await api('/api/documents', { method: 'POST', body: fd })).json();
     clearInterval(timer);
     setStep(UPLOAD_STEPS.length);
-    card.insertAdjacentHTML('beforeend', `<div class="u-ok">✓ Indexed · ${d.pages} pages · ${d.chunks} clauses</div>`);
+    card.insertAdjacentHTML('beforeend', `<div class="u-ok">Indexed · ${plural(d.pages, 'page')} · ${plural(d.chunks, 'clause')}</div>`);
     toast(`${prettyName(d.name)} added to your library`);
     setTimeout(() => card.remove(), 1800);
   } catch (e) {
@@ -379,8 +378,8 @@ function renderStarter() {
   const stride = Math.max(1, Math.floor(pool.length / 4));
   for (let i = 0; i < pool.length && picks.length < 4; i += stride) picks.push(pool[i]);
   box.innerHTML = picks.length ? `<div class="suggest-label">Try asking</div><div class="suggestions">${picks.map((p, i) => {
-    const q = TEMPLATES[i % TEMPLATES.length](topicCase(p.title));
-    return `<button class="suggestion spot" type="button" data-q="${esc(q)}"><span class="s-text">${esc(q)}<small>${p.num ? `§${esc(p.num)} · ` : ''}${esc(p.doc)}</small></span>${icon('arrow')}</button>`;
+    const q = sentence(TEMPLATES[i % TEMPLATES.length](topicCase(p.title)));
+    return `<button class="suggestion" type="button" data-q="${esc(q)}"><span class="s-text">${esc(q)}<small>${p.num ? `§${esc(p.num)} · ` : ''}${esc(p.doc)}</small></span>${icon('arrow')}</button>`;
   }).join('')}</div>` : '';
 }
 
@@ -529,7 +528,7 @@ async function ask(preset) {
 
 function gaugeSvg(v) {
   const r = 8, c = 2 * Math.PI * r;
-  const color = v >= 0.6 ? 'var(--green)' : v >= 0.25 ? 'var(--amber)' : 'var(--orange)';
+  const color = v >= 0.6 ? 'var(--ok)' : v >= 0.25 ? 'var(--warn)' : 'var(--bad)';
   return `<svg viewBox="0 0 20 20"><circle class="track" cx="10" cy="10" r="${r}" fill="none" stroke-width="3"/>
     <circle cx="10" cy="10" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${c * v} ${c}"/></svg>`;
 }
@@ -689,7 +688,7 @@ function renderEvidence(turn) {
       const isCited = cited.includes(s.n);
       const dim = turn.done && cited.length && !isCited;
       const pages = s.page_start === s.page_end ? `p.${s.page_start}` : `pp.${s.page_start}–${s.page_end}`;
-      return `<article class="src-card spot ${isCited ? 'cited' : ''} ${dim ? 'dim' : ''} ${state.activeSource === s.n ? 'active' : ''}" data-n="${s.n}" tabindex="0" style="animation-delay:${idx * 50}ms">
+      return `<article class="src-card ${isCited ? 'cited' : ''} ${dim ? 'dim' : ''} ${state.activeSource === s.n ? 'active' : ''}" data-n="${s.n}" tabindex="0" style="animation-delay:${idx * 50}ms">
         <div class="src-top"><span class="src-n">${s.n}</span><span class="src-doc">${esc(prettyName(s.doc_name))}</span><span class="src-page">${pages}</span></div>
         <div class="src-sec">${esc(leaf)}</div>
         ${crumbs ? `<div class="src-crumbs">${esc(crumbs)}</div>` : ''}
@@ -877,18 +876,18 @@ async function openInsights() {
   $('#modalBody').innerHTML = `
     <div class="m-head">
       <div class="eyebrow">Insights</div>
-      <h2>How well does it <span class="serif grad-text">actually</span> work?</h2>
+      <h2>Evaluation results</h2>
       <p>${d.questions} gold questions (${d.unanswerable} deliberately unanswerable)${d.model ? ` · generator <b>${esc(d.model)}</b>` : ''} · run ${esc(new Date(d.generated_at).toLocaleString())}</p>
     </div>
     <div class="m-body">
       <div class="m-section">
         <h3>${e2e ? 'End-to-end quality' : 'Retrieval quality (hybrid + rerank)'}</h3>
         <p>${e2e ? 'Full pipeline: retrieval, guardrail and the local language model.' : 'Run with --with-llm to also score full answers.'}</p>
-        <div class="kpis">${kpis.map(([label, v, note]) => `<div class="kpi spot"><div class="kpi-label">${label}</div><div class="kpi-value"><span data-kpi="${pct(v)}">0</span><small>%</small></div><div class="kpi-note">${note}</div></div>`).join('')}</div>
+        <div class="kpis">${kpis.map(([label, v, note]) => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value"><span data-kpi="${pct(v)}">0</span><small>%</small></div><div class="kpi-note">${note}</div></div>`).join('')}</div>
       </div>
       <div class="m-section">
         <h3>Retriever ablation</h3>
-        <p>Does each stage earn its place? Same questions, four retrieval strategies. <button class="link-btn" type="button" id="toggleTable">Show as table</button></p>
+        <p>Does each stage earn its place? Same questions, each retrieval stage added in turn. <button class="link-btn" type="button" id="toggleTable">Show as table</button></p>
         <div id="ablation"><div class="multiples">${chart('hit@1', 'Hit@1')}${chart('hit@5', 'Hit@5')}${chart('MRR', 'Mean reciprocal rank')}</div></div>
         <div id="ablationTable" hidden>${table}</div>
       </div>
@@ -964,7 +963,7 @@ async function openConflicts() {
   openModal(`
     <div class="m-head">
       <div class="eyebrow">Consistency check</div>
-      <h2>Policy <span class="serif grad-text">conflicts</span></h2>
+      <h2>Policy conflicts</h2>
       <p>Finds clauses in different documents that give contradictory rules for the same situation: different limits, deadlines, approvers or permissions. Same-topic clauses are paired by meaning; the local model extracts what each one says, and the values are compared rule by rule (tables cell by cell).</p>
       <div class="cf-actions"><button class="btn-grad" type="button" id="cfScan">${icon('search')} Run scan</button><span class="cf-meta" id="cfMeta"></span></div>
     </div>
@@ -1063,7 +1062,7 @@ function paletteEntries(q) {
     .map((s) => ({ icon: 'spark', label: `Ask about ${s.title}`, sub: `${s.num ? '§' + s.num + ' · ' : ''}${s.doc}`, run: () => prefill(`What does the policy say about ${topicCase(s.title)}?`) }));
   if (sections.length) groups.push(['Sections', sections]);
   const docs = state.docs.filter((d) => match(prettyName(d.name)))
-    .map((d) => ({ icon: 'tree', label: prettyName(d.name), sub: `${d.pages} pages · structure`, run: () => openOutline(d.doc_id) }));
+    .map((d) => ({ icon: 'tree', label: prettyName(d.name), sub: `${plural(d.pages, 'page')} · structure`, run: () => openOutline(d.doc_id) }));
   if (docs.length) groups.push(['Documents', docs]);
   return groups;
 }
@@ -1132,15 +1131,6 @@ document.addEventListener('mouseover', (e) => {
   hideTip();
 });
 document.addEventListener('scroll', hideTip, true);
-
-// Spotlight glow that follows the cursor on cards.
-document.addEventListener('pointermove', (e) => {
-  const el = e.target.closest?.('.spot');
-  if (!el) return;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  el.style.setProperty('--my', `${e.clientY - r.top}px`);
-}, { passive: true });
 
 /* --------------------------------------------------------------- drawers */
 
