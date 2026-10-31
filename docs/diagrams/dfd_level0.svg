@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="410" viewBox="0 128 1000 410" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3D1A6E"/></marker>
+  </defs>
+  <rect width="1000" height="540" fill="#ffffff"/>
+
+  <!-- process -->
+  <circle cx="500" cy="250" r="104" fill="#F3ECFA" stroke="#3D1A6E" stroke-width="2.5"/>
+  <line x1="410" y1="196" x2="590" y2="196" stroke="#3D1A6E" stroke-width="1.5"/>
+  <text x="500" y="182" text-anchor="middle" font-size="16" font-weight="700" fill="#3D1A6E">0</text>
+  <text x="500" y="236" text-anchor="middle" font-size="20" font-weight="700" fill="#3D1A6E">PolicyLens</text>
+  <text x="500" y="262" text-anchor="middle" font-size="15" fill="#3D1A6E">RAG question</text>
+  <text x="500" y="282" text-anchor="middle" font-size="15" fill="#3D1A6E">answering system</text>
+
+  <!-- external entities -->
+  <rect x="20" y="210" width="176" height="80" fill="#D9C3F0" stroke="#3D1A6E" stroke-width="2"/>
+  <text x="108" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="#3D1A6E">Employee</text>
+  <text x="108" y="268" text-anchor="middle" font-size="13" fill="#3D1A6E">(asks questions)</text>
+
+  <rect x="804" y="210" width="176" height="80" fill="#D9C3F0" stroke="#3D1A6E" stroke-width="2"/>
+  <text x="892" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="#3D1A6E">HR / Policy</text>
+  <text x="892" y="268" text-anchor="middle" font-size="17" font-weight="700" fill="#3D1A6E">Administrator</text>
+
+  <rect x="380" y="440" width="240" height="80" fill="#D9C3F0" stroke="#3D1A6E" stroke-width="2"/>
+  <text x="500" y="474" text-anchor="middle" font-size="17" font-weight="700" fill="#3D1A6E">Local LLM runtime</text>
+  <text x="500" y="497" text-anchor="middle" font-size="13" fill="#3D1A6E">(Ollama, Llama 3.2 3B)</text>
+
+  <!-- flows: employee -->
+  <g stroke="#3D1A6E" stroke-width="2" fill="none">
+    <path d="M196 232H396" marker-end="url(#ah)"/>
+    <path d="M396 268H196" marker-end="url(#ah)"/>
+    <path d="M604 232H804" marker-end="url(#ah)"/>
+    <path d="M804 268H604" marker-end="url(#ah)"/>
+    <path d="M470 352V440" marker-end="url(#ah)"/>
+    <path d="M530 440V352" marker-end="url(#ah)"/>
+  </g>
+  <g font-size="13" fill="#1F1F1F">
+    <text x="296" y="204" text-anchor="middle">Question and feedback</text>
+    <text x="296" y="221" text-anchor="middle">(English, Hindi, Hinglish)</text>
+    <text x="296" y="290" text-anchor="middle">Cited answer or refusal,</text>
+    <text x="296" y="307" text-anchor="middle">highlighted PDF page</text>
+
+    <text x="704" y="204" text-anchor="middle">Conflict report,</text>
+    <text x="704" y="221" text-anchor="middle">document structure</text>
+    <text x="704" y="290" text-anchor="middle">Policy PDFs,</text>
+    <text x="704" y="307" text-anchor="middle">search scope</text>
+
+    <text x="458" y="392" text-anchor="end">Prompt with</text>
+    <text x="458" y="409" text-anchor="end">top-3 clauses</text>
+    <text x="542" y="392">Answer text,</text>
+    <text x="542" y="409">extracted values</text>
+  </g>
+</svg>

@@ -58,6 +58,12 @@ Front-end is plain HTML/CSS/JS in [static/](static/), no build step.
 
 ## Architecture
 
+| Data Flow Diagram, Level 0 | System block diagram |
+|---|---|
+| ![Data Flow Diagram, Level 0](docs/diagrams/dfd_level0.png) | ![System block diagram](docs/diagrams/system_block.png) |
+
+Pipeline in detail:
+
 ```
 PDF ──► Parse (PyMuPDF)                     text, font sizes, bold, bboxes, tables → markdown
     ──► Structure-aware chunking            split by headings ("4.2 Eligibility"), keep section path,
@@ -164,7 +170,7 @@ app/
 static/         single-page UI (HTML, CSS, JS); img/ holds the logo and favicon
 eval/           gold Q&A set, evaluation script, latest results
 sample_data/    sample policy PDF generator
-docs/           project synopsis and screenshots
+docs/           project synopsis, diagrams (DFD level 0, system block) and screenshots
 ```
 
 ## Known limitations
