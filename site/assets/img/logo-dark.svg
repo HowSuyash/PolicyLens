@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" width="360" height="72">
+  <rect x="4" y="8" width="56" height="56" rx="12" fill="#fafafa"/>
+  <g transform="translate(9.5 13.5) scale(1.4)">
+    <g fill="none" stroke="#18181b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M13 27.5H8.5a2 2 0 0 1-2-2v-19a2 2 0 0 1 2-2h9.5l6 6v3"/>
+      <path d="M10.5 10h5M10.5 14.5h8"/>
+      <circle cx="20.5" cy="21" r="5.5"/>
+      <path d="M24.6 25.1l3.4 3.4"/>
+    </g>
+    <rect x="9.5" y="19.5" width="11" height="3" rx="1.5" fill="#18181b"/>
+  </g>
+  <text x="76" y="40" fill="#fafafa" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="-0.5">PolicyLens</text>
+  <text x="77" y="59" fill="#a1a1aa" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif" font-size="13" letter-spacing="0.2">Policy answers, cited to the clause</text>
+</svg>
