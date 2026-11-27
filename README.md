@@ -3,11 +3,13 @@
   <img alt="PolicyLens" src="static/img/logo-light.svg" width="300">
 </picture>
 
-# PolicyLens: AI-Based QA for Policy Documents (RAG)
+# PolicyLens: RAG-Based Document Q&A System
 
 ![PolicyLens answering a Hinglish question with the cited clause highlighted on the PDF page](docs/screenshots/answer-with-highlight.png)
 
-HCL training project **P_121**. Ask questions about policy PDFs, in **English, Hindi or Hinglish**, and get answers that:
+HCLTech Career Shaper Programme, III Year Industry Project **No. 72: RAG-Based Document Q&A System** (LLM / Python, 2025-26).
+
+Ask questions about **PDF and Word** documents (also Markdown, HTML and plain text), in **English, Hindi or Hinglish**, and get answers that:
 
 - **cite the exact clause.** Every claim links to `[n]`, and clicking it renders the PDF page with that clause **highlighted**.
 - **refuse instead of hallucinating.** When the policies don't cover something, the system says so and doesn't guess.
@@ -37,7 +39,7 @@ The sample set is small and clean. Re-run on real policies with a larger gold se
 
 ## The interface
 
-- **Library:** drag-and-drop PDFs with live indexing steps. Toggle documents to control the search scope. Click a document to see its **detected section structure**.
+- **Library:** drag-and-drop PDF, Word (.docx), Markdown, HTML or TXT files with live indexing steps. Toggle documents to control the search scope. Click a document to see its **detected section structure**.
 - **Live pipeline:** while answering, *Understanding → Searching → Reranking → Writing* light up as each stage actually starts (real server events).
 - **Answers:** streamed, with citation chips (hover to preview the clause), a *Grounded / Not covered / Unverified* badge, a relevance gauge, copy, and 👍/👎 feedback (logged to `data/feedback.jsonl`). Hindi/Hinglish answers show a language chip, the English translation used for search, and the policy keywords added.
 - **"How I found this":** every answer expands into a trace with real numbers: translation and keywords, semantic vs. keyword hits, reranking, and generation, each with timings.
@@ -65,6 +67,7 @@ Front-end is plain HTML/CSS/JS in [static/](static/), no build step.
 Pipeline in detail:
 
 ```
+Word / Markdown / HTML / TXT ──► rendered to PDF (PyMuPDF Story), so every format shares the pipeline below
 PDF ──► Parse (PyMuPDF)                     text, font sizes, bold, bboxes, tables → markdown
     ──► Structure-aware chunking            split by headings ("4.2 Eligibility"), keep section path,
                                             pages and paragraph bounding boxes as metadata
@@ -117,10 +120,11 @@ Conflict scan ──► pair each clause with its most similar clause in another
    ```bash
    ollama pull llama3.2:3b         # ~2 GB, the evaluated default
    ```
-3. **Sample data + index** (optional, for a quick demo). This creates a handbook and a second guidelines document that deliberately contradicts it in four places.
+3. **Sample data + index** (optional, for a quick demo). This creates a handbook, a second guidelines document that deliberately contradicts it in four places, and a Word policy.
    ```bash
    python sample_data/make_sample_policy.py
-   python -m app.cli sample_data/acme_employee_policy_handbook.pdf sample_data/acme_travel_and_remote_work_guidelines_2026.pdf
+   python sample_data/make_sample_docx.py
+   python -m app.cli sample_data/acme_employee_policy_handbook.pdf sample_data/acme_travel_and_remote_work_guidelines_2026.pdf sample_data/acme_it_asset_and_data_protection_policy.docx
    ```
 4. **Run**
    ```bash
@@ -129,6 +133,33 @@ Conflict scan ──► pair each clause with its most similar clause in another
    Wait for `PolicyLens: LLM loaded.` in the log, then open http://localhost:8000.
 
 The first run downloads the embedding and reranker models (~500 MB) from Hugging Face.
+
+## Dataset and EDA
+
+The programme's `dataset.csv` (500 rows: `doc_id, doc_type, chunk_id, word_count, retrieval_score, query_type, answer_quality_score`) was extended to 5,000 rows following the supplied Dataset Generation Prompt, then cleaned and analysed.
+
+```bash
+python dataset/generate_dataset.py     # 4,500 rows over a 50-document public-domain corpus, ~3% labelled anomalies (seeded)
+python dataset/clean_dataset.py        # -> dataset/dataset.csv (4,974 x 17), data_dictionary.csv, cleaning_report.json
+python notebooks/build_eda_notebook.py # executes notebooks/EDA_RAG_Document_QA.ipynb (10 figures in notebooks/figures/)
+```
+
+| File | What it is |
+|---|---|
+| [dataset/dataset.csv](dataset/dataset.csv) | Cleaned and pre-processed dataset: 4,974 rows, 17 columns, no missing values |
+| [dataset/data_dictionary.csv](dataset/data_dictionary.csv) | Every column: type, samples, nullability, description, valid range, unit, origin |
+| [dataset/corpus_catalogue.csv](dataset/corpus_catalogue.csv) | The 50 source documents (Constitution of India, Acts, schemes, technical manuals) |
+| [dataset/anomaly_labels.csv](dataset/anomaly_labels.csv) | Ground truth for the 135 injected anomalies |
+| [dataset/raw/](dataset/raw/) | The 500 provided rows, the 4,500 generated rows and the combined raw file |
+| [notebooks/EDA_RAG_Document_QA.ipynb](notebooks/EDA_RAG_Document_QA.ipynb) | Executed EDA notebook (HTML copy alongside) |
+
+Main EDA findings: the provided rows are independent uniform noise (retrieval vs answer quality r = 0.06); comparative and analytical questions are the hardest; fragments under 40 words, not chunk size, hurt retrieval; anomalies (failed retrieval, broken chunks, unsupported answers, failed generation) are separable (Isolation Forest recovers 97.8%). The generated 90% of rows are synthetic, and every assumption is written in `generate_dataset.py`.
+
+## Tests
+
+```bash
+python -m tests.test_formats   # PDF/Word/Markdown/HTML/TXT parsing + retrieval on a Word policy (6/6 pass)
+```
 
 ## Evaluation
 
@@ -159,6 +190,7 @@ Environment variables (see [app/config.py](app/config.py)):
 ```
 app/
   config.py     settings
+  convert.py    Word / Markdown / HTML / TXT -> PDF, so every format shares one pipeline
   ingest.py     PDF parsing, heading detection, table extraction, chunking
   store.py      Chroma vector store, BM25 index, document registry
   retrieve.py   hybrid retrieval + RRF + reranking (with ablation modes)
@@ -169,15 +201,34 @@ app/
   cli.py        bulk indexing from the command line
 static/         single-page UI (HTML, CSS, JS); img/ holds the logo and favicon
 eval/           gold Q&A set, evaluation script, latest results
-sample_data/    sample policy PDF generator
-docs/           project synopsis, diagrams (DFD level 0, system block) and screenshots
+tests/          format and retrieval tests
+dataset/        dataset generation, cleaning, data dictionary, corpus catalogue
+notebooks/      EDA notebook, its builder and figures
+sample_data/    sample policy generators (PDF and Word)
+submission/     project report, synopsis (HCL template), demo video, document builder
+docs/           diagrams (DFD level 0, system block), screenshots, demo recorder
 ```
+
+## Submission (brief, section 3)
+
+| Deliverable | Where |
+|---|---|
+| Working prototype | `app/`, `static/` |
+| Project report (8+ pages) | `submission/Project_Report_Suyash_Shukla.docx` / `.pdf` |
+| EDA notebook, 3+ visualisations | `notebooks/EDA_RAG_Document_QA.ipynb` |
+| Cleaned dataset.csv | `dataset/dataset.csv` |
+| data_dictionary.csv | `dataset/data_dictionary.csv` |
+| Demo video (1-2 min) | `submission/PolicyLens_Demo.mp4` |
+| Ethical Compliance Declaration | report Appendix D and synopsis section 9 (sign before submitting) |
+| Synopsis (HCL template) | `submission/Project_Synopsis_Suyash_Shukla_*.docx` |
+
+Rebuild the documents with `python submission/build_submission.py` (learner details in `submission/learner.json`).
 
 ## Known limitations
 
 - `llama3.2:3b` is small: the Hinglish/Hindi wording is sometimes awkward (the English **Policy:** line is the reliable part), and complex multi-clause reasoning is weaker than with larger models.
 - CPU-only inference: ~20–30 s per answer, ~15–20 s per conflict pair.
-- No OCR yet, so scanned PDFs are rejected. No login or role-based access.
+- No OCR yet, so scanned PDFs are rejected; old binary `.doc` files must be saved as `.docx`. No login or role-based access.
 - The conflict scan compares the most similar clause pairs only; a contradiction between two clauses that don't look alike won't be found.
 
 ## Next steps

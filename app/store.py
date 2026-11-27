@@ -54,7 +54,7 @@ class Store:
         config.REGISTRY_PATH.write_text(json.dumps(docs, indent=2), encoding="utf-8")
 
     # ---------- write ----------
-    def add_document(self, doc_id: str, name: str, pages: int, chunks) -> dict:
+    def add_document(self, doc_id: str, name: str, pages: int, chunks, fmt: str = "PDF") -> dict:
         with self._lock:
             self.col.delete(where={"doc_id": doc_id})
             if chunks:
@@ -66,7 +66,7 @@ class Store:
                 )
             docs = [d for d in self.list_documents() if d["doc_id"] != doc_id]
             entry = {
-                "doc_id": doc_id, "name": name, "pages": pages, "chunks": len(chunks),
+                "doc_id": doc_id, "name": name, "format": fmt, "pages": pages, "chunks": len(chunks),
                 "uploaded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             }
             docs.append(entry)

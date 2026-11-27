@@ -18,6 +18,8 @@ import pymupdf as fitz
 
 from . import config
 
+# Expand ligatures ("ﬁ" -> "fi") so keyword search and embeddings see normal words.
+TEXT_FLAGS = fitz.TEXTFLAGS_DICT & ~fitz.TEXT_PRESERVE_LIGATURES
 NUMBERED_HEADING = re.compile(r"^(?:section\s+)?(\d+(?:\.\d+)*)[.)]?\s+\S", re.IGNORECASE)
 
 
@@ -54,7 +56,7 @@ class Chunk:
 def _body_font_size(doc: fitz.Document) -> float:
     sizes: Counter = Counter()
     for page in doc:
-        for block in page.get_text("dict")["blocks"]:
+        for block in page.get_text("dict", flags=TEXT_FLAGS)["blocks"]:
             for line in block.get("lines", []):
                 for span in line["spans"]:
                     sizes[round(span["size"], 1)] += len(span["text"].strip())
@@ -106,7 +108,7 @@ def parse_pdf(path: str) -> tuple[list[Unit], int]:
         except Exception:  # table detection is best-effort
             pass
 
-        for block in page.get_text("dict")["blocks"]:
+        for block in page.get_text("dict", flags=TEXT_FLAGS)["blocks"]:
             if block.get("type") != 0:  # skip images
                 continue
             brect = fitz.Rect(block["bbox"])

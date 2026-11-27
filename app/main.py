@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import config, conflicts, llm
+from . import config, conflicts, convert, llm
 from .ingest import ingest_pdf
 from .rag import answer_stream
 from .store import get_store
@@ -62,21 +62,30 @@ def list_documents():
 
 @app.post("/api/documents")
 async def upload(file: UploadFile):
-    if not (file.filename or "").lower().endswith(".pdf"):
-        raise HTTPException(400, "Only PDF files are supported")
+    name = file.filename or ""
+    fmt = convert.file_format(name)
+    if not fmt:
+        raise HTTPException(400, f"Unsupported file type. Upload {convert.SUPPORTED_LABEL}.")
     data = await file.read()
     doc_id = hashlib.sha1(data).hexdigest()[:12]  # same file => same id (dedup)
+    try:
+        # Word / Markdown / HTML / text are rendered to PDF first, so every format gets
+        # the same section detection, page view and clause highlighting.
+        pdf = convert.to_pdf(data, name)
+    except Exception as e:
+        raise HTTPException(422, f"Could not read {fmt} file: {e}")
     path = _pdf_path(doc_id)
-    path.write_bytes(data)
+    path.write_bytes(pdf)
     try:
         chunks, pages = ingest_pdf(str(path), doc_id)
     except Exception as e:
         path.unlink(missing_ok=True)
-        raise HTTPException(422, f"Could not parse PDF: {e}")
+        raise HTTPException(422, f"Could not parse {fmt} file: {e}")
     if not chunks:
+        path.unlink(missing_ok=True)
         raise HTTPException(422, "No text found. Scanned PDFs need OCR (see README: next steps).")
     conflicts.RESULTS_PATH.unlink(missing_ok=True)  # library changed: old scan is stale
-    return get_store().add_document(doc_id, file.filename, pages, chunks)
+    return get_store().add_document(doc_id, name, pages, chunks, fmt=fmt)
 
 
 @app.delete("/api/documents/{doc_id}")

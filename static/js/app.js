@@ -47,7 +47,7 @@ function toast(msg, kind = 'ok') {
 }
 
 function prettyName(name) {
-  const base = name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').trim();
+  const base = name.replace(/\.(pdf|docx|md|markdown|html?|txt)$/i, '').replace(/[_-]+/g, ' ').trim();
   return base === base.toLowerCase() ? base.replace(/\b\w/g, (c) => c.toUpperCase()) : base;
 }
 
@@ -224,7 +224,7 @@ function renderDocs() {
   $('#docCount').textContent = state.docs.length ? `· ${state.docs.length}` : '';
   $('#scopeAll').hidden = !state.docs.length || state.scope.size === state.docs.length;
   if (!state.docs.length) {
-    $('#docList').innerHTML = '<div class="lib-empty">Your library is empty. Add a policy PDF to begin.</div>';
+    $('#docList').innerHTML = '<div class="lib-empty">Your library is empty. Add a policy document (PDF, Word, Markdown, HTML or TXT) to begin.</div>';
     return;
   }
   $('#docList').innerHTML = state.docs.map((d) => {
@@ -234,11 +234,11 @@ function renderDocs() {
       <div class="doc-tile"></div>
       <div class="doc-main" data-act="outline" role="button" tabindex="0" title="View structure">
         <div class="doc-name">${esc(prettyName(d.name))}</div>
-        <div class="doc-meta">${plural(d.pages, 'page')} · ${plural(sections, 'section')} · ${ago(d.uploaded_at)}</div>
+        <div class="doc-meta">${esc(d.format || 'PDF')} · ${plural(d.pages, 'page')} · ${plural(sections, 'section')} · ${ago(d.uploaded_at)}</div>
       </div>
       <div class="doc-actions">
         <button class="icon-btn" data-act="outline" type="button" title="Document structure">${icon('tree')}</button>
-        <a class="icon-btn" href="/api/documents/${d.doc_id}/file" target="_blank" rel="noopener" title="Open original PDF">${icon('external')}</a>
+        <a class="icon-btn" href="/api/documents/${d.doc_id}/file" target="_blank" rel="noopener" title="${d.format && d.format !== 'PDF' ? 'Open (rendered as PDF)' : 'Open original PDF'}">${icon('external')}</a>
         <button class="icon-btn danger" data-act="delete" type="button" title="Remove from library">${icon('trash')}</button>
       </div>
       <button class="switch" data-act="scope" type="button" role="switch" aria-checked="${on}" title="${on ? 'Exclude from' : 'Include in'} search"></button>
@@ -283,13 +283,14 @@ $('#scopeAll').addEventListener('click', () => {
 
 /* ---------------------------------------------------------------- upload */
 
+const SUPPORTED_FILE = /\.(pdf|docx|md|markdown|html?|txt)$/i;
 const UPLOAD_STEPS = ['Uploading', 'Reading layout & tables', 'Detecting sections', 'Embedding clauses'];
 
 async function uploadFiles(fileList) {
   const files = [...fileList];
-  const pdfs = files.filter((f) => /\.pdf$/i.test(f.name));
-  if (pdfs.length < files.length) toast('Only PDF files are supported', 'err');
-  for (const f of pdfs) await uploadOne(f);
+  const ok = files.filter((f) => SUPPORTED_FILE.test(f.name));
+  if (ok.length < files.length) toast('Supported: PDF, Word (.docx), Markdown, HTML, TXT', 'err');
+  for (const f of ok) await uploadOne(f);
   await loadDocs();
 }
 
@@ -368,8 +369,8 @@ function renderStarter() {
   if (!state.docs.length) {
     box.innerHTML = `<div class="empty-cta">
       <span class="dz-icon">${icon('books')}</span>
-      <div style="flex:1"><b>Start by adding a policy</b><p>HR handbooks, travel rules, IT security policies. Any text-based PDF works.</p></div>
-      <button class="btn-grad" type="button" id="ctaUpload">${icon('upload')} Add PDF</button></div>`;
+      <div style="flex:1"><b>Start by adding a policy</b><p>HR handbooks, travel rules, IT security policies. Text-based PDF, Word (.docx), Markdown, HTML or TXT.</p></div>
+      <button class="btn-grad" type="button" id="ctaUpload">${icon('upload')} Add document</button></div>`;
     $('#ctaUpload').onclick = () => $('#fileInput').click();
     return;
   }
@@ -1050,7 +1051,7 @@ function paletteEntries(q) {
   if (ql) groups.push(['Ask', [{ icon: 'chat', label: `Ask “${q.trim()}”`, run: () => { closePalette(); ask(q.trim()); } }]]);
   const actions = [
     { icon: 'plus', label: 'New conversation', sub: 'Alt N', run: () => { closePalette(); newConversation(); } },
-    { icon: 'upload', label: 'Upload policy PDF', run: () => { closePalette(); $('#fileInput').click(); } },
+    { icon: 'upload', label: 'Upload policy document', run: () => { closePalette(); $('#fileInput').click(); } },
     { icon: 'chart', label: 'Open evaluation insights', run: openInsights },
     { icon: 'alert', label: 'Scan policies for conflicts', run: openConflicts },
     { icon: currentTheme() === 'dark' ? 'sun' : 'moon', label: `Switch to ${currentTheme() === 'dark' ? 'light' : 'dark'} mode`, run: () => { toggleTheme(); closePalette(); } },

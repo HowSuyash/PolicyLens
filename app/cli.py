@@ -1,14 +1,15 @@
-"""Index PDFs from the command line (same pipeline as the upload endpoint).
+"""Index documents from the command line (same pipeline as the upload endpoint).
+Supports PDF, Word (.docx), Markdown, HTML and plain text.
 
     python -m app.cli sample_data/acme_employee_policy_handbook.pdf
-    python -m app.cli path/to/folder_of_pdfs --show-chunks
+    python -m app.cli sample_data/acme_it_asset_and_data_protection_policy.docx
+    python -m app.cli path/to/folder --show-chunks
 """
 import argparse
 import hashlib
-import shutil
 from pathlib import Path
 
-from . import config
+from . import config, convert
 from .ingest import ingest_pdf
 from .store import get_store
 
@@ -21,15 +22,20 @@ def main():
 
     files = []
     for p in map(Path, args.paths):
-        files += sorted(p.glob("*.pdf")) if p.is_dir() else [p]
+        files += sorted(x for x in p.iterdir() if convert.file_format(x.name)) if p.is_dir() else [p]
 
     for f in files:
-        doc_id = hashlib.sha1(f.read_bytes()).hexdigest()[:12]
+        fmt = convert.file_format(f.name)
+        if not fmt:
+            print(f"Skipped {f.name}: unsupported type (use {convert.SUPPORTED_LABEL})")
+            continue
+        data = f.read_bytes()
+        doc_id = hashlib.sha1(data).hexdigest()[:12]
         dest = config.UPLOAD_DIR / f"{doc_id}.pdf"
-        shutil.copy(f, dest)
+        dest.write_bytes(convert.to_pdf(data, f.name))
         chunks, pages = ingest_pdf(str(dest), doc_id)
-        get_store().add_document(doc_id, f.name, pages, chunks)
-        print(f"Indexed {f.name}: {pages} pages, {len(chunks)} chunks")
+        get_store().add_document(doc_id, f.name, pages, chunks, fmt=fmt)
+        print(f"Indexed {f.name} ({fmt}): {pages} pages, {len(chunks)} chunks")
         if args.show_chunks:
             for c in chunks:
                 print(f"  - p{c.page_start}-{c.page_end} | {c.section} | {len(c.text)} chars")

@@ -2,3 +2,5 @@
 __pycache__/
 data/
 sample_data/*.pdf
+sample_data/*.docx
+docs/demo/_raw/

@@ -1,0 +1,28 @@
+{
+  "rows_in": 5000,
+  "category_labels_standardised": 65,
+  "invalid_doc_id": 0,
+  "invalid_query_type": 0,
+  "invalid_doc_type": 0,
+  "exact_duplicates_removed": 15,
+  "duplicate_chunk_ids_removed": 0,
+  "out_of_range_retrieval_score": 4,
+  "out_of_range_answer_quality_score": 3,
+  "out_of_range_word_count": 3,
+  "missing_before_imputation": {
+    "doc_type": 6,
+    "word_count": 8,
+    "retrieval_score": 16,
+    "answer_quality_score": 11
+  },
+  "rows_dropped_missing_target": 11,
+  "rows_imputed": 30,
+  "anomalies_flagged": {
+    "unsupported_answer": 50,
+    "retrieval_failure": 40,
+    "extraction_failure": 32,
+    "generation_failure": 27
+  },
+  "rows_out": 4974,
+  "columns_out": 17
+}
